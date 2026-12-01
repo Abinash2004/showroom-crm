@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LEAD_STATUSES, ACTIVITY_ENTITIES, INTERACTION_BUCKETS } from "@/lib/constants";
+import { LEAD_STATUSES, ACTIVITY_ENTITIES, ACTIVE_VIEWS, INTERACTION_BUCKETS } from "@/lib/constants";
 import { employeeCodeSchema } from "./auth";
 import {
   isoDateSchema,
@@ -94,6 +94,10 @@ export const interactionFilterSchema = z.object({
   from: filterDate,
   to: filterDate,
   page: filterPage,
+});
+
+export const activeFilterSchema = z.object({
+  status: z.preprocess(blankToUndefined, z.enum(ACTIVE_VIEWS).optional()).catch(undefined),
 });
 
 export const activityFilterSchema = z.object({

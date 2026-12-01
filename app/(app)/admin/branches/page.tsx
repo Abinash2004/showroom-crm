@@ -2,38 +2,53 @@ import type { Metadata } from "next";
 import { AppBar } from "@/components/layout/app-bar";
 import { PageBody } from "@/components/layout/page";
 import { EditableBranchCard, NewBranchSheet } from "@/components/admin/branch-sheets";
+import { ActiveViewToggle } from "@/components/admin/active-view-toggle";
 import { ToggleActive } from "@/components/admin/toggle-active";
 import { EmptyState } from "@/components/ui/card";
 import { PhoneIcon, PinIcon } from "@/components/icons";
 import { requireAdminPage } from "@/lib/auth/session";
 import { listBranches } from "@/lib/db/repositories/branches";
 import { cn } from "@/lib/cn";
+import type { ActiveView } from "@/lib/constants";
 import { formatPhone } from "@/lib/format";
+import { activeFilterSchema } from "@/lib/validators/entities";
 
 export const metadata: Metadata = { title: "Branches" };
 export const runtime = "nodejs";
 
-export default async function BranchesPage() {
+const PATH = "/admin/branches";
+
+export default async function BranchesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const actor = await requireAdminPage();
+  const { status } = activeFilterSchema.parse(await searchParams);
+  // Active branches are what is used day to day, so they are the default view.
+  const view: ActiveView = status ?? "active";
   const branches = await listBranches(actor);
-  const active = branches.filter((b) => b.isActive).length;
+  const activeCount = branches.filter((b) => b.isActive).length;
+  const counts: Record<ActiveView, number> = { active: activeCount, inactive: branches.length - activeCount };
+  const shown = branches.filter((b) => b.isActive === (view === "active"));
 
   return (
     <>
       <AppBar title="Branches" backHref="/admin" parent="Admin" />
       <PageBody wide>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm tabular-nums text-muted" aria-live="polite">
-            {branches.length === 0 ? "No branches" : `${active} active of ${branches.length} ${branches.length === 1 ? "branch" : "branches"}`}
-          </p>
-          <NewBranchSheet />
+        {/* Filter capsule just left of New branch; on phones the button takes half the row. */}
+        <div className="flex items-center gap-2 md:justify-end md:gap-3">
+          <ActiveViewToggle view={view} counts={counts} path={PATH} label="Filter branches by status" />
+          <div className="w-1/2 shrink-0 md:w-auto">
+            <NewBranchSheet />
+          </div>
         </div>
 
         {branches.length === 0 ? (
           <EmptyState title="No branches yet">Create the first branch to start adding leads.</EmptyState>
+        ) : shown.length === 0 ? (
+          <EmptyState title={`No ${view} branches`}>
+            {view === "active" ? "Activate a branch or create a new one." : "Every branch is active."}
+          </EmptyState>
         ) : (
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {branches.map((b) => (
+            {shown.map((b) => (
               <li key={b.id} className="min-w-0">
                 {/*
                   Name + location and status, phone underneath, then code (left) and Deactivate/Activate (right).

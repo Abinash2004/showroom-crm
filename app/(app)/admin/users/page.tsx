@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AppBar } from "@/components/layout/app-bar";
 import { PageBody } from "@/components/layout/page";
+import { ActiveViewToggle } from "@/components/admin/active-view-toggle";
 import { ToggleActive } from "@/components/admin/toggle-active";
 import { EditableUserCard, NewUserSheet } from "@/components/admin/user-sheets";
 import { EmptyState } from "@/components/ui/card";
@@ -9,10 +10,14 @@ import { requireAdminPage } from "@/lib/auth/session";
 import { listBranches } from "@/lib/db/repositories/branches";
 import { listActiveSessions, listUsers } from "@/lib/db/repositories/users";
 import { cn } from "@/lib/cn";
+import type { ActiveView } from "@/lib/constants";
 import { formatDateTime, formatPhone } from "@/lib/format";
+import { activeFilterSchema } from "@/lib/validators/entities";
 
 export const metadata: Metadata = { title: "Users" };
 export const runtime = "nodejs";
+
+const PATH = "/admin/users";
 
 type Tone = "success" | "info" | "danger" | "warn";
 
@@ -24,30 +29,38 @@ const TONES: Record<Tone, string> = {
   warn: "bg-status-opened/12 text-status-opened",
 };
 
-export default async function UsersPage() {
+export default async function UsersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const actor = await requireAdminPage();
+  const { status } = activeFilterSchema.parse(await searchParams);
+  // Active users are who works in the app day to day, so they are the default view.
+  const view: ActiveView = status ?? "active";
   const [users, branches, sessions] = await Promise.all([listUsers(actor), listBranches(actor), listActiveSessions(actor)]);
   // O(1) lookups per branch id and signed-in user while rendering the cards.
   const branchById = new Map(branches.map((b) => [b.id, b]));
   const online = new Set(sessions.map((s) => s.userId));
-  const active = users.filter((u) => u.isActive).length;
+  const activeCount = users.filter((u) => u.isActive).length;
+  const counts: Record<ActiveView, number> = { active: activeCount, inactive: users.length - activeCount };
+  const shown = users.filter((u) => u.isActive === (view === "active"));
 
   return (
     <>
       <AppBar title="Users" backHref="/admin" parent="Admin" />
       <PageBody wide>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm tabular-nums text-muted" aria-live="polite">
-            {users.length === 0 ? "No users" : `${active} active of ${users.length} ${users.length === 1 ? "user" : "users"}`}
-          </p>
-          <NewUserSheet branches={branches} />
+        {/* Filter capsule just left of New user; on phones the button takes half the row. */}
+        <div className="flex items-center gap-2 md:justify-end md:gap-3">
+          <ActiveViewToggle view={view} counts={counts} path={PATH} label="Filter users by status" />
+          <div className="w-1/2 shrink-0 md:w-auto">
+            <NewUserSheet branches={branches} />
+          </div>
         </div>
 
         {users.length === 0 ? (
           <EmptyState title="No users">Create a user and share the employee code with them.</EmptyState>
+        ) : shown.length === 0 ? (
+          <EmptyState title={`No ${view} users`}>{view === "active" ? "Activate a user or create a new one." : "Every user is active."}</EmptyState>
         ) : (
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {users.map((u) => {
+            {shown.map((u) => {
               const tags: { label: string; tone: Tone }[] = [];
               if (online.has(u.id)) tags.push({ label: "Signed in", tone: "success" });
               if (u.isAdmin) tags.push({ label: "Admin", tone: "info" });

@@ -5,6 +5,10 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 export const INTERACTION_BUCKETS = ["0", "1", "2", "more"] as const;
 export type InteractionBucket = (typeof INTERACTION_BUCKETS)[number];
 
+/** Branches and Users pages filter: active records (the default view) or inactive ones. */
+export const ACTIVE_VIEWS = ["active", "inactive"] as const;
+export type ActiveView = (typeof ACTIVE_VIEWS)[number];
+
 export const ACTIVITY_ENTITIES = ["branch", "user", "lead", "interaction"] as const;
 export type ActivityEntity = (typeof ACTIVITY_ENTITIES)[number];
 
