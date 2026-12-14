@@ -28,6 +28,10 @@ export async function connectDb(): Promise<typeof mongoose> {
       autoIndex: true,
       maxPoolSize: 5,
       serverSelectionTimeoutMS: 8000,
+      // Reads use the primary when there is one. While Atlas switches primary (5-10 s, at its own times on the
+      // free tier), reads fall back to a secondary instead of every request waiting; writes always wait for the
+      // primary and are retried once by the driver. Trade-off: only during a switch, a read can be ~1 s stale.
+      readPreference: "primaryPreferred",
       monitorCommands: DB_DEBUG, // TEMP diagnostics: command timings for lib/db/debug.ts, off unless DB_DEBUG=1
     }));
   }
