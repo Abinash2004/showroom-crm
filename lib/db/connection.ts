@@ -1,6 +1,7 @@
 import "server-only";
 import mongoose from "mongoose";
 import { getEnv } from "@/lib/env";
+import { DB_DEBUG, traceConnect } from "./debug"; // TEMP diagnostics: remove with lib/db/debug.ts
 
 interface MongooseCache {
   conn: typeof mongoose | null;
@@ -19,7 +20,7 @@ export async function connectDb(): Promise<typeof mongoose> {
   if (!cache.promise) {
     const env = getEnv();
     mongoose.set("strictQuery", true);
-    cache.promise = mongoose.connect(env.MONGODB_URI, {
+    cache.promise = traceConnect(mongoose.connect(env.MONGODB_URI, {
       dbName: env.MONGODB_DB,
       bufferCommands: false,
       // Mongoose creates the schema indexes when each model is first used. createIndex is a no-op once an index
@@ -27,7 +28,8 @@ export async function connectDb(): Promise<typeof mongoose> {
       autoIndex: true,
       maxPoolSize: 5,
       serverSelectionTimeoutMS: 8000,
-    });
+      monitorCommands: DB_DEBUG, // TEMP diagnostics: command timings for lib/db/debug.ts, off unless DB_DEBUG=1
+    }));
   }
   try {
     cache.conn = await cache.promise;
