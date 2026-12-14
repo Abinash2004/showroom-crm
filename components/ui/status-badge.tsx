@@ -2,7 +2,6 @@ import type { LeadStatus } from "@/lib/constants";
 import { DotIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
-/** Per lead status: the status colour as text on a light (12%) tint of the same colour. */
 export const STATUS_TONE: Record<LeadStatus, string> = {
   Opened: "text-status-opened bg-status-opened/12",
   Booked: "text-status-booked bg-status-booked/12",
@@ -34,7 +33,6 @@ const PILL_TONE: Record<PillTone, string> = {
   info: "text-status-booked",
 };
 
-/** Inline status text with a dot (Signed in, Admin, Inactive, ...). Unboxed like lead statuses. */
 export function Pill({ children, tone = "neutral" }: { children: React.ReactNode; tone?: PillTone }) {
   return (
     <span className={cn("inline-flex items-center gap-1 text-xs font-semibold capitalize", PILL_TONE[tone])}>

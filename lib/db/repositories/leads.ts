@@ -67,7 +67,6 @@ function toDTO(l: LeanLead, branchNames: Map<string, string>): LeadDTO {
   };
 }
 
-/** Single `$in` query for branch names; callers map rows through the returned hash map (O(1) per row). */
 export async function branchNameMap(branchIds: Types.ObjectId[]): Promise<Map<string, string>> {
   const unique = [...new Map(branchIds.map((b) => [b.toHexString(), b])).values()];
   const rows = await BranchModel.find({ _id: { $in: unique } }, { name: 1 }).lean<{ _id: Types.ObjectId; name: string }[]>();
@@ -76,11 +75,6 @@ export async function branchNameMap(branchIds: Types.ObjectId[]): Promise<Map<st
 
 type LeadQuery = Partial<Pick<LeadFilters, "q" | "status" | "branchId" | "from" | "to" | "interactions">>;
 
-/**
- * Pipeline stages that keep only leads with the chosen number of interactions: exactly 0, 1 or 2, or more than 2.
- * Each lead's interactions are counted through the { leadId, date, _id } index (an equality lookup per lead).
- * Only used while the filter is on; the plain list keeps its indexed find + sort.
- */
 function interactionStages(bucket: InteractionBucket): PipelineStage[] {
   return [
     {
@@ -105,17 +99,12 @@ function buildFilter(actor: Actor, f: LeadQuery): Record<string, unknown> {
     filter.branchId = oid(f.branchId);
   }
   if (f.status) filter.status = f.status;
-  // Visit dates are timestamps: filter by showroom-local (IST) days.
   const range = localDayRange(f.from, f.to);
   if (range) filter.visitDate = range;
   if (f.q) Object.assign(filter, customerSearchFilter(f.q));
   return filter;
 }
 
-/**
- * Customer search on lead fields: 3+ digits match a phone prefix (main or alternative),
- * anything else matches the name. Input is regex-escaped. Shared by the lead list and follow-ups.
- */
 export function customerSearchFilter(q: string): Record<string, unknown> {
   const digits = q.replace(/[\s-]/g, "");
   if (/^\+?\d{3,}$/.test(digits)) {
@@ -125,10 +114,6 @@ export function customerSearchFilter(q: string): Record<string, unknown> {
   return { customerName: new RegExp(escapeRegex(q), "i") };
 }
 
-/**
- * Interactions per lead for one page of leads: a single grouped query on the { leadId, date, _id } index,
- * returned as a hash map so each row is an O(1) lookup.
- */
 async function interactionCountMap(leadIds: Types.ObjectId[]): Promise<Map<string, number>> {
   if (leadIds.length === 0) return new Map();
   const rows = await InteractionModel.aggregate<{ _id: Types.ObjectId; n: number }>([
@@ -144,7 +129,6 @@ export async function listLeads(actor: Actor, filters: LeadFilters): Promise<Pag
   const { skip, limit } = pageWindow(filters.page, LEAD_PAGE_SIZE);
 
   if (filters.interactions) {
-    // Rows come back with their count already attached, so no second count query is needed.
     const [result] = await LeadModel.aggregate<{ rows: (LeanLead & { interactionCount: number })[]; total: { n: number }[] }>([
       { $match: filter },
       ...interactionStages(filters.interactions),
@@ -165,7 +149,6 @@ export async function listLeads(actor: Actor, filters: LeadFilters): Promise<Pag
     };
   }
 
-  // Most recent visit first, served by the { branchId, visitDate, _id } index.
   const [rows, total] = await Promise.all([
     LeadModel.find(filter, PROJECTION).sort({ visitDate: -1, _id: -1 }).skip(skip).limit(limit).lean<LeanLead[]>(),
     LeadModel.countDocuments(filter),
@@ -179,7 +162,6 @@ export async function listLeads(actor: Actor, filters: LeadFilters): Promise<Pag
   };
 }
 
-/** Lead counts per status for the current search/date/branch filters (status itself ignored). One aggregation. */
 export async function leadStatusCounts(actor: Actor, filters: Omit<LeadQuery, "status"> = {}): Promise<Record<LeadStatus, number>> {
   await connectDb();
   const match = buildFilter(actor, { q: filters.q, branchId: filters.branchId, from: filters.from, to: filters.to });
@@ -210,7 +192,6 @@ export async function createLead(actor: Actor, input: LeadCreateInput, ip: strin
 
   const doc = await LeadModel.create({
     branchId: branch._id,
-    // Stamped by the server, never taken from the client.
     visitDate: new Date(),
     customerName: input.customerName,
     customerPhone: input.customerPhone,
@@ -233,11 +214,6 @@ export async function createLead(actor: Actor, input: LeadCreateInput, ip: strin
   return dto;
 }
 
-/**
- * The only change allowed after creation: status, customer location and vehicle details. Everything else
- * (name, phones, branch, visit date) is fixed at creation, for every user including admins. One write and
- * one activity-log entry with the changed fields.
- */
 export async function updateLead(actor: Actor, id: string, input: LeadEditInput, ip: string): Promise<LeadDTO> {
   await connectDb();
   const scopedFilter = { _id: oid(id), ...branchScope(actor) };

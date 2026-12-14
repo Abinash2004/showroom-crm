@@ -7,11 +7,6 @@ import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 import { InteractionForm } from "./interaction-form";
 
-/**
- * "Log interaction": a floating button above the bottom navigation on phones (always within thumb reach),
- * an inline button beside the Interactions heading from 768px up. Opens the form in a sheet with the
- * outcome box focused, so the keyboard is already up.
- */
 export function LogInteractionSheet({ leadId }: { leadId: string }) {
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLDivElement>(null);

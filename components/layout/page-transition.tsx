@@ -4,7 +4,6 @@ import { LazyMotion, MotionConfig, m } from "motion/react";
 
 const loadFeatures = () => import("motion/react").then((mod) => mod.domAnimation);
 
-/** Spring slide-up on route change. The animation engine loads lazily and honours prefers-reduced-motion. */
 export function PageTransition({ children }: { children: React.ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">

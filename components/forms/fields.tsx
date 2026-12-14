@@ -7,7 +7,6 @@ import type { ActionError } from "@/lib/errors";
 import { cn } from "@/lib/cn";
 import { formatStamp } from "@/lib/format";
 
-/** Tactile pebble input (see `.field` in globals.css for rest/focus/invalid states). */
 const control = "field min-h-12 w-full px-4 py-3 text-base";
 
 interface ShellProps {
@@ -60,7 +59,6 @@ export function TextField({ label, error, hint, className, ...props }: CommonPro
   );
 }
 
-/** Minute clock shared by every StampField showing "now": one timer for the whole page. */
 const MINUTE_MS = 60_000;
 function subscribeMinute(onTick: () => void) {
   const id = setInterval(onTick, 15_000);
@@ -69,10 +67,6 @@ function subscribeMinute(onTick: () => void) {
 const currentMinute = () => Math.floor(Date.now() / MINUTE_MS);
 const noMinute = () => null;
 
-/**
- * Read-only current date and time, e.g. "29 Nov 2026 | 08:00 PM" (showroom time), kept up to date while the
- * form is open. Nothing is submitted: the server stamps the real time when it saves.
- */
 export function StampField({ label }: { label: string }) {
   const minute = useSyncExternalStore(subscribeMinute, currentMinute, noMinute);
   const shown = minute === null ? "" : formatStamp(new Date(minute * MINUTE_MS).toISOString());
@@ -96,7 +90,6 @@ export function StampField({ label }: { label: string }) {
     </Shell>
   );
 }
-/** Password input with a show/hide toggle inside the field. The value and form submission are unchanged. */
 export function PasswordField({ label, error, hint, className, ...props }: CommonProps & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
   const [visible, setVisible] = useState(false);
   return (

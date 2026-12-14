@@ -11,15 +11,11 @@ const DEBOUNCE_MS = 350;
 
 interface LeadSearchProps {
   query: string;
-  /** Other active filters to keep when the query changes. */
   base: Record<string, string | undefined>;
-  /** List page to update (default: the lead list). */
   path?: string;
-  /** Screen-reader label for the box. */
   label?: string;
 }
 
-/** Search-as-you-type. Results update in place; Enter searches immediately and closes the phone keyboard. */
 export function LeadSearch({ query, base, path = "/leads", label = "Search leads by customer name or phone" }: LeadSearchProps) {
   const router = useRouter();
   const [value, setValue] = useState(query);
@@ -30,7 +26,6 @@ export function LeadSearch({ query, base, path = "/leads", label = "Search leads
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // The URL changed from outside this box (e.g. "Clear"): adopt it, unless it is the echo of our own navigation.
   if (query !== syncedQuery) {
     setSyncedQuery(query);
     if (query !== lastPushed) {
@@ -88,7 +83,6 @@ export function LeadSearch({ query, base, path = "/leads", label = "Search leads
         aria-busy={pending}
         className={cn(
           "field min-h-12 w-full rounded-full pl-12 text-base",
-          // Room for the clear button only while there is text, so the placeholder fits next to the branch chip.
           value ? "pr-12" : "pr-4",
         )}
       />

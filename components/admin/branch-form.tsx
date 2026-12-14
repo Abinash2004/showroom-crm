@@ -10,18 +10,11 @@ import type { BranchDTO } from "@/lib/types";
 
 interface BranchFormProps {
   branch?: BranchDTO;
-  /** Called after a successful save, e.g. to close the sheet. */
   onSaved: () => void;
 }
 
-/** Paired fields share a row 50/50; min-w-0 lets the narrow columns shrink below their content width. */
 const ROW = "grid grid-cols-2 items-start gap-3 [&>*]:min-w-0";
 
-/**
- * Create: [code | phone], name, location.
- * Edit: name, [location | phone]. The code can't change, so it is shown in the sheet header instead of
- * as a read-only field (the update schema doesn't take it).
- */
 export function BranchForm({ branch, onSaved }: BranchFormProps) {
   const form = useActionForm(branch ? branchUpdateSchema : branchCreateSchema, (fd) =>
     branch ? updateBranchAction(branch.id, fd) : createBranchAction(fd),

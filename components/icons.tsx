@@ -21,7 +21,6 @@ function Icon({ children, ...props }: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Two people (Lucide "users"): the customers behind the leads. */
 export const UsersIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -32,7 +31,6 @@ export const UsersIcon = (p: SVGProps<SVGSVGElement>) => (
 export const PlusIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}><path d="M12 5v14M5 12h14" /></Icon>
 );
-/** Motorbike, side view (outline from Tabler Icons "motorbike", MIT licence). */
 export const TwoWheelerIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <circle cx="5" cy="16" r="3" />
@@ -47,7 +45,6 @@ export const ChatIcon = (p: SVGProps<SVGSVGElement>) => (
 export const ShieldIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></Icon>
 );
-/** Settings gear (Lucide "settings"): administration. */
 export const SettingsIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon {...p}>
     <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />

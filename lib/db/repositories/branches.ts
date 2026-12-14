@@ -37,7 +37,6 @@ function isDuplicateKey(err: unknown): boolean {
   return err instanceof Error && /E11000/.test(err.message);
 }
 
-/** Admins see every branch; others only their assigned ones. */
 export async function listBranches(actor: Actor, opts: { activeOnly?: boolean } = {}): Promise<BranchDTO[]> {
   await connectDb();
   const filter: Record<string, unknown> = {};

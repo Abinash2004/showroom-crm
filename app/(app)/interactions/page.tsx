@@ -31,8 +31,6 @@ const PATH = "/interactions";
 export default async function InteractionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const actor = await requireActor();
   const parsed = interactionFilterSchema.parse(await searchParams);
-  // Always exactly one branch: the link's, else the one remembered from the last pick (shared with Leads),
-  // else the first active branch. Each is used only if the user may see it.
   const [branches, remembered] = await Promise.all([listBranches(actor), rememberedBranchId()]);
   const filters = { ...parsed, branchId: resolveBranchId(branches, parsed.branchId, remembered) };
   const result = await interactionReport(actor, filters);
@@ -44,7 +42,6 @@ export default async function InteractionsPage({ searchParams }: { searchParams:
   const presets = datePresets(today);
   const activePreset = matchPreset(presets, filters.from, filters.to);
   const customActive = Boolean((filters.from || filters.to) && !activePreset);
-  // Branch is the scope (shown in its chip), not a refinement: the empty-state reset keeps it.
   const clearHref = buildHref(PATH, { branchId: filters.branchId });
   const anyFilter = Boolean(filters.q || filters.from || filters.to);
 
@@ -78,12 +75,8 @@ export default async function InteractionsPage({ searchParams }: { searchParams:
     </li>
   );
 
-  // Same spacing as the lead list: rows sit 10px apart, matching the 10px gap between chips.
-  // Keyed: built on the server and rendered inside the client list's sticky header next to the client's own
-  // children, where React needs a key on an element it didn't create itself.
   const filtersSection = (
     <section key="filters" aria-label="Find follow-ups">
-      {/* Search and branch share one row: the branch chip is only as wide as its text (capped at 45%), search takes the rest. */}
       <div className="flex items-center gap-2.5">
         <LeadSearch
           query={filters.q ?? ""}
@@ -92,7 +85,6 @@ export default async function InteractionsPage({ searchParams }: { searchParams:
           label="Search follow-ups by customer name or phone"
         />
         {branches.length > 1 ? (
-          // Capped at 45% so the search box keeps room to type; long names truncate.
           <div className="min-w-0 max-w-[45%] shrink-0">
             <BranchSwitcher
               branches={branches.map((b) => ({ id: b.id, name: b.name, location: b.location, isActive: b.isActive }))}
@@ -107,7 +99,6 @@ export default async function InteractionsPage({ searchParams }: { searchParams:
 
       <ChipRow label="Quick filters" className="mt-1.5" resetKey={`${filters.branchId ?? ""}|${filters.from ?? ""}|${filters.to ?? ""}`}>
         <ul className={CHIP_LIST}>
-          {/* "Pick dates" leads by default (most used); a selected preset moves in front of it so it stays in view. */}
           {activePreset ? renderPreset(activePreset) : null}
           {dateSheet}
           {presets.map((p) => (p.id === activePreset?.id ? null : renderPreset(p)))}

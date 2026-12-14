@@ -40,7 +40,6 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
     activityEntityCounts(actor, filters),
     listBranches(actor),
   ]);
-  // Branch ids inside lead/user changes are shown by name (O(1) lookups).
   const branchNames = new Map(branches.map((b) => [b.id, b.name]));
 
   const base = { entity: filters.entity, from: filters.from, to: filters.to };

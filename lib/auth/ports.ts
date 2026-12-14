@@ -2,8 +2,6 @@ import type { RateLimitRule } from "@/lib/constants";
 import type { Actor, Json } from "@/lib/types";
 import type { ActivityAction, ActivityEntity } from "@/lib/constants";
 
-/** Ports (interfaces) the AuthService depends on. Adapters live in lib/db; tests supply in-memory fakes. */
-
 export interface AuthUserRecord {
   id: string;
   name: string;
@@ -19,9 +17,7 @@ export interface AuthUserRecord {
 
 export interface UserAuthRepository {
   findByPhone(phone: string): Promise<AuthUserRecord | null>;
-  /** Atomically sets the password only if none exists. Returns false if sign-up was already completed. */
   setPasswordIfUnset(userId: string, passwordHash: string, now: Date): Promise<boolean>;
-  /** Increments and returns the failed-attempt counter. */
   registerFailure(userId: string): Promise<number>;
   lock(userId: string, until: Date): Promise<void>;
   registerSuccess(userId: string, now: Date): Promise<void>;
@@ -44,7 +40,6 @@ export interface ActiveSession {
 
 export interface SessionRepository {
   create(session: NewSession): Promise<void>;
-  /** Returns the session + user only when not revoked, not expired and the user is active. */
   findActive(tokenHash: string, now: Date): Promise<ActiveSession | null>;
   touch(sessionId: string, now: Date): Promise<void>;
   revokeByTokenHash(tokenHash: string, now: Date): Promise<void>;
@@ -80,7 +75,6 @@ export interface Clock {
 }
 
 export interface TokenGenerator {
-  /** Returns an opaque random token and its storage hash. */
   generate(): { token: string; tokenHash: string };
   hash(token: string): string;
 }

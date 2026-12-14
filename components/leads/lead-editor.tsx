@@ -14,7 +14,6 @@ import { formatCardStamp, formatPhone } from "@/lib/format";
 import type { LeadDTO } from "@/lib/types";
 import { leadEditSchema } from "@/lib/validators/entities";
 
-/** The only editable fields; everything else is fixed when the lead is created. */
 const FIELDS = ["status", "customerLocation", "vehicleDetails"] as const;
 type Snapshot = Record<(typeof FIELDS)[number], string>;
 
@@ -24,13 +23,8 @@ const baseline = (lead: LeadDTO): Snapshot => ({
   vehicleDetails: lead.vehicleDetails ?? "",
 });
 
-/**
- * Compare as the form sees it: a textarea always reports line breaks as "\n", while saved text may hold
- * "\r\n". Without this, multi-line vehicle details count as a change before anything is edited.
- */
 const normalize = (v: string): string => v.replace(/\r\n?/g, "\n").trim();
 
-/** Number of fields that differ from the saved lead. O(fields). Whitespace-only edits don't count. */
 function countChanges(form: HTMLFormElement, saved: Snapshot): number {
   const fd = new FormData(form);
   let n = 0;
@@ -41,10 +35,6 @@ function countChanges(form: HTMLFormElement, saved: Snapshot): number {
   return n;
 }
 
-/**
- * One fixed detail as a tile: small label on top, value underneath, optional call button on the right.
- * Every tile has the same height and padding, so the grid lines up in rows and columns.
- */
 function DetailTile({ label, children, call, className }: { label: string; children: React.ReactNode; call?: { phone: string; label: string }; className?: string }) {
   return (
     <div className={cn("flex min-h-16 min-w-0 items-center gap-3 rounded-2xl bg-surface-2 px-4 py-2.5", className)}>
@@ -65,10 +55,6 @@ function DetailTile({ label, children, call, className }: { label: string; child
   );
 }
 
-/**
- * Fixed details, set when the lead was created and never editable: name across the full width, then
- * phone | alternative phone and branch | visit date in two equal columns (one column on phones).
- */
 function LeadSummary({ lead, branchLocation }: { lead: LeadDTO; branchLocation?: string }) {
   const phone = formatPhone(lead.customerPhone);
   const alt = lead.alternativePhone ? formatPhone(lead.alternativePhone) : null;
@@ -107,7 +93,6 @@ interface EditorFormProps {
 function EditorForm({ lead, branchLocation, onDiscard, onSaved, onDirtyChange }: EditorFormProps) {
   const form = useActionForm(leadEditSchema, (fd) => updateLeadAction(lead.id, fd));
   const ref = useRef<HTMLFormElement>(null);
-  // The component remounts for each saved version of the lead, so this snapshot never goes stale.
   const [saved] = useState(() => baseline(lead));
   const [changes, setChanges] = useState(0);
 
@@ -115,8 +100,6 @@ function EditorForm({ lead, branchLocation, onDiscard, onSaved, onDirtyChange }:
     if (ref.current) setChanges(countChanges(ref.current, saved));
   }, [saved]);
 
-  // React resets uncontrolled fields after an action; after a failed save they are refilled from the
-  // submitted values, so re-measure once the new defaults are in place.
   useEffect(() => {
     recount();
   }, [form.error, recount]);
@@ -147,10 +130,8 @@ function EditorForm({ lead, branchLocation, onDiscard, onSaved, onDirtyChange }:
     >
       <FormError error={form.error} />
 
-      {/* min-w-0: a fieldset's default min-width is its content's, which let the chip row stretch the whole card. */}
       <fieldset className="min-w-0">
         <legend className="sr-only">Status</legend>
-        {/* Phones: one row that bleeds to the card edges and scrolls sideways. From 768px: equal widths. */}
         <div className="chip-row -mx-4 overflow-x-auto py-1 pl-4 sm:-mx-5 sm:pl-5 md:mx-0 md:overflow-visible md:pl-0">
           <div className="flex w-max gap-1.5 pr-4 sm:pr-5 md:w-full md:pr-0">
             {LEAD_STATUSES.map((s) => (
@@ -188,7 +169,6 @@ function EditorForm({ lead, branchLocation, onDiscard, onSaved, onDirtyChange }:
         error={form.fieldError("vehicleDetails")}
       />
 
-      {/* Appears only while something differs from the saved lead; sticks above the bottom navigation on phones. */}
       {dirty ? (
         <div
           className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-20 -mx-1 flex items-center gap-2 rounded-full bg-ink p-1.5 text-white shadow-[var(--shadow-dock)] lg:bottom-4"
@@ -213,7 +193,6 @@ function EditorForm({ lead, branchLocation, onDiscard, onSaved, onDirtyChange }:
 const COLLAPSE_KEY = "lead-details-collapsed";
 const collapseListeners = new Set<() => void>();
 
-/** Collapsed/expanded preference, remembered on this device and shared by every lead page. */
 const collapsePreference = {
   subscribe(listener: () => void) {
     collapseListeners.add(listener);
@@ -224,7 +203,6 @@ const collapsePreference = {
     };
   },
   get: () => window.localStorage.getItem(COLLAPSE_KEY) === "1",
-  // Server render and first paint: expanded.
   getServer: () => false,
   set(collapsed: boolean) {
     window.localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0");
@@ -232,11 +210,6 @@ const collapsePreference = {
   },
 };
 
-/**
- * Customer details card. Name, phones, branch and visit date are fixed at creation and shown read-only;
- * status, customer location and vehicle details are edited inline and saved with the Save bar.
- * The title row collapses the card so the interactions are one glance away.
- */
 export function LeadEditor({ lead, branchLocation }: { lead: LeadDTO; branchLocation?: string }) {
   const [discards, setDiscards] = useState(0);
   const [justSaved, setJustSaved] = useState(false);
@@ -263,7 +236,6 @@ export function LeadEditor({ lead, branchLocation }: { lead: LeadDTO; branchLoca
           onClick={() => collapsePreference.set(!collapsed)}
           className="press flex min-h-14 w-full items-center gap-3 rounded-[28px] px-5 py-2 text-left"
         >
-          {/* Expanded: just the title (the form shows the status). Collapsed: title + status tag. */}
           <span className="flex min-w-0 flex-1 items-center gap-2.5">
             <span className="truncate text-[1.0625rem] font-semibold leading-snug">Customer Details</span>
             {collapsed ? <StatusBadge status={lead.status} className="shrink-0" /> : null}
@@ -285,9 +257,7 @@ export function LeadEditor({ lead, branchLocation }: { lead: LeadDTO; branchLoca
           </span>
         </button>
       </h2>
-      {/* Kept mounted while collapsed so unsaved edits survive; `hidden` removes it from view and the tab order. */}
       <div id={bodyId} hidden={collapsed} className="lead-details-body px-4 pb-4 sm:px-5">
-        {/* Remount on a new server version (after save) or on discard, so fields and the change count start clean. */}
         <EditorForm
           key={`${lead.updatedAt}:${discards}`}
           lead={lead}

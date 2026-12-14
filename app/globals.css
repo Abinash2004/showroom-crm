@@ -1,9 +1,4 @@
 @import "tailwindcss";
-
-/*
- * Design tokens: warm light surfaces only. Contrast comes from tonal layering
- * (canvas #F5F5F0 -> pebble #EAEAE3 -> porcelain #FBFBF9) and typography, not borders.
- */
 :root {
   color-scheme: light;
   --bg: #f5f5f0;
@@ -16,9 +11,7 @@
   --ink: #1b1c1e;
   --primary: #3b9357;
   --primary-hover: #317d4a;
-  /* Brighter emerald for small accents on Obsidian (counts, ✕, dates in selected chips); ~8:1 on #1B1C1E. */
   --accent-on-ink: #5ccf87;
-  /* Red for text on Obsidian (e.g. Deactivate); the regular danger red is too dark there. ~6:1 on #1B1C1E. */
   --danger-on-ink: #f87171;
   --on-primary: #ffffff;
   --primary-soft: #e2e2da;
@@ -34,7 +27,6 @@
   --on-info-soft: #1d4bb8;
   --neutral-soft: #e2e2da;
   --on-neutral-soft: #1b1c1e;
-  /* Opened = yellow (a deep gold so the text stays readable on pebble), Booked = blue. */
   --status-opened: #8a6100;
   --status-booked: #2563eb;
   --status-purchased: #2e7d48;
@@ -71,8 +63,6 @@
   --color-status-booked: var(--status-booked);
   --color-status-purchased: var(--status-purchased);
   --color-status-rejected: var(--status-rejected);
-  /* One typeface across the app. `font-display` / `font-mono` are kept as aliases so headings and
-     numeric metadata keep their weights; numbers stay aligned through `tabular-nums`. */
   --font-sans: var(--font-poppins), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-poppins), system-ui, sans-serif;
   --font-mono: var(--font-poppins), system-ui, sans-serif;
@@ -88,16 +78,8 @@
 html {
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
-  /* Also turns off the browser's own pull-to-refresh: refreshing is only via the header's Refresh button. */
   overscroll-behavior-y: contain;
 }
-
-/*
- * Narrow phones: Android's default "Display size" on many 1080px-wide devices (Galaxy A55, Oppo F25 Pro)
- * gives a ~360px CSS viewport. All sizes are rem-based, so easing the root size scales the whole UI
- * down in proportion, like the phone's "Small" display setting. Base 15.5px everywhere, 15px on phones
- * for headroom with long names; narrower screens step down further. Percentages keep the user's font setting.
- */
 html {
   font-size: 96.875%;
 }
@@ -124,12 +106,6 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-
-/*
- * Pointer cursor on everything clickable (Tailwind's reset gives buttons the default arrow).
- * Text, number, date and search inputs and textareas keep their text cursor. Base layer, so a
- * `cursor-*` utility can still override it. Disabled controls show the default arrow.
- */
 @layer base {
   a[href],
   button,
@@ -153,8 +129,6 @@ body {
     cursor: default;
   }
 }
-
-/* Text fields get their own focus treatment (.field); everything else gets a visible ring. */
 :where(a, button, summary, [tabindex], input[type="checkbox"], input[type="radio"]):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -162,10 +136,6 @@ body {
 }
 
 @layer components {
-  /*
-   * Material-style press feedback: a tonal overlay plus a slight scale.
-   * In the components layer so utilities (e.g. `absolute`) override its `position`.
-   */
   .press {
     position: relative;
     transition: transform 120ms var(--ease-standard), background-color 120ms var(--ease-standard);
@@ -186,8 +156,6 @@ body {
   .press:active::after {
     opacity: 0.08;
   }
-
-  /* Tactile text input: pebble at rest, white with a soft emerald ring on focus. */
   .field {
     background: var(--surface-2);
     border: 1px solid transparent;
@@ -209,8 +177,6 @@ body {
   .field[aria-invalid="true"] {
     border-color: var(--danger);
   }
-
-  /* Pinned directly below the app bar (status bar inset + 4rem bar). */
   .sticky-header {
     position: sticky;
     top: calc(env(safe-area-inset-top) + 4rem);
@@ -259,12 +225,6 @@ body {
     animation: fade-in 200ms var(--ease-standard);
   }
 }
-
-/*
- * Horizontally scrolling chip rows: no scrollbar, soft 1rem fade at both edges to hint more content.
- * Rows use left padding on the scroller and right padding on the (w-max) list, because browsers drop a
- * scroller's end padding when its content overflows.
- */
 .chip-row {
   scrollbar-width: none;
   overscroll-behavior-x: contain;
@@ -278,8 +238,6 @@ body {
 .chip-row::-webkit-scrollbar {
   display: none;
 }
-
-/* Thin, quiet scrollbar for long text areas and panels (outcome boxes in sheets). */
 .soft-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgb(27 28 30 / 0.25) transparent;
@@ -298,10 +256,7 @@ body {
 input[type="search"]::-webkit-search-cancel-button {
   appearance: none;
 }
-
-/* Lead details: while the details form has unsaved changes, its Save bar takes the floating button's spot on phones. */
 @media (max-width: 1023px) {
-  /* Only while the form is expanded: collapsed, its Save bar is hidden, so the floating button comes back. */
   body:has(.lead-details-body:not([hidden]) form[data-dirty]) .log-fab {
     display: none;
   }
@@ -320,8 +275,6 @@ input[type="search"]::-webkit-search-cancel-button {
     transform: none;
   }
 }
-
-/* App bar "tap received" wheel (components/layout/busy.tsx). */
 @keyframes busy-in {
   from {
     opacity: 0;
@@ -357,9 +310,6 @@ input[type="search"]::-webkit-search-cancel-button {
   transform-origin: center;
   animation: busy-spin 650ms linear infinite;
 }
-
-/* Interaction dial (components/leads/interaction-dial.tsx): while the pill widens, the track slides in from the
-   icon and the lens settles onto its stop, like a lens coming into focus. */
 @keyframes dial-track-in {
   from {
     opacity: 0;

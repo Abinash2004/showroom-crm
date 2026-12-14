@@ -8,16 +8,13 @@ interface SheetProps {
   trigger: React.ReactNode;
   title: string;
   description?: string;
-  /** Optional line under the title (tags, metadata), placed in the header so it sits right below the title. */
   meta?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Override where focus lands when the sheet opens (default: first focusable element). */
   onOpenAutoFocus?: (event: Event) => void;
   children: React.ReactNode;
 }
 
-/** Accessible modal (focus trap, Esc, aria labelling by Radix) presented as a bottom sheet on phones. */
 export function Sheet({ trigger, title, description, meta, open, onOpenChange, onOpenAutoFocus, children }: SheetProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

@@ -1,10 +1,8 @@
 export interface DeviceInfo {
-  /** e.g. "Chrome on Android" */
   label: string;
   kind: "phone" | "tablet" | "desktop";
 }
 
-// Order matters: Edge and Opera include "Chrome", Chrome includes "Safari".
 const BROWSERS: [RegExp, string][] = [
   [/EdgA?\//, "Edge"],
   [/OPR\/|Opera/, "Opera"],
@@ -24,7 +22,6 @@ const SYSTEMS: [RegExp, string][] = [
   [/Linux/, "Linux"],
 ];
 
-/** Short, human device description from a user-agent string. O(patterns). */
 export function describeDevice(ua: string): DeviceInfo {
   const browser = BROWSERS.find(([re]) => re.test(ua))?.[1];
   const system = SYSTEMS.find(([re]) => re.test(ua))?.[1];
@@ -34,10 +31,6 @@ export function describeDevice(ua: string): DeviceInfo {
   return { label, kind: tablet ? "tablet" : phone ? "phone" : "desktop" };
 }
 
-/**
- * Readable client address: loopback becomes "Local", IPv4-mapped IPv6 ("::ffff:1.2.3.4") is
- * shown as plain IPv4, and a missing address as "Unknown network".
- */
 export function describeIp(ip: string): string {
   const raw = ip.trim();
   if (!raw || raw === "unknown") return "Unknown network";

@@ -18,33 +18,19 @@ const SPOKEN: Record<InteractionBucket, string> = {
   more: "more than 2 interactions",
 };
 const STOPS = INTERACTION_BUCKETS.length;
-/** Movement (px) before a press counts as a slide instead of a tap. */
 const DRAG_SLOP = 6;
 
 interface InteractionDialProps {
-  /** Current filter from the URL; undefined = off. */
   value: InteractionBucket | undefined;
-  /** Other active filters, kept when this one changes. */
   base: Record<string, string | undefined>;
   path?: string;
 }
 
-/**
- * Interaction-count filter as a "focus dial", same size and colours as the branch chip.
- * At rest: icon + "Count", only as wide as that. Tap: the pill grows into a 4-stop dial (0, 1, 2, 2+) with a
- * green lens on the chosen stop, and the icon turns into a cross. Tapping the cross is the only way back to rest
- * (filter cleared). Tapping a number moves the lens there; sliding moves it with the finger and snaps on
- * release (one navigation per slide).
- *
- * One element for both states, driven only by pointer events: swapping elements on tap would let the same
- * tap's click land on the new element and reopen the dial.
- */
 export function InteractionDial({ value, base, path = "/leads" }: InteractionDialProps) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   useBusySignal(pending);
 
-  // Optimistic state until the server render with the new filter arrives; reset when the URL value changes.
   const [seen, setSeen] = useState(value);
   const [local, setLocal] = useState<{ open: boolean; index: number } | null>(null);
   if (value !== seen) {
@@ -56,9 +42,7 @@ export function InteractionDial({ value, base, path = "/leads" }: InteractionDia
 
   const trackRef = useRef<HTMLDivElement>(null);
   const iconRef = useRef<HTMLSpanElement>(null);
-  // `onIcon`: the press started on the icon tile (the cross when open), which never slides.
   const press = useRef<{ x: number; dragging: boolean; onIcon: boolean } | null>(null);
-  // Lens centre and stop width in px while sliding (null = resting on `index`).
   const [drag, setDrag] = useState<{ center: number; step: number } | null>(null);
 
   function commit(nextOpen: boolean, nextIndex: number) {
@@ -69,7 +53,6 @@ export function InteractionDial({ value, base, path = "/leads" }: InteractionDia
     });
   }
 
-  /** Lens centre clamped to the first/last stop centres, and the stop nearest to it. O(1). */
   function measure(clientX: number): { center: number; step: number; nearest: number } | null {
     const track = trackRef.current;
     if (!track) return null;
@@ -99,10 +82,10 @@ export function InteractionDial({ value, base, path = "/leads" }: InteractionDia
     press.current = null;
     if (!p) return;
     if (!p.dragging) {
-      if (!open) commit(true, 0); // tap at rest: open at 0
-      else if (p.onIcon) commit(false, index); // tap on the cross: back to rest, filter cleared
+      if (!open) commit(true, 0);
+      else if (p.onIcon) commit(false, index);
       else {
-        const m = measure(e.clientX); // tap on a number: move the lens there
+        const m = measure(e.clientX);
         if (m && m.nearest !== index) commit(true, m.nearest);
       }
       return;
@@ -141,7 +124,6 @@ export function InteractionDial({ value, base, path = "/leads" }: InteractionDia
     if (next !== index) commit(true, next);
   }
 
-  // Stop in focus: the one under the lens (live while sliding).
   const focused = drag ? Math.round((drag.center - drag.step / 2) / drag.step) : index;
   const lensLeft = drag ? `${drag.center}px` : `${((index + 0.5) / STOPS) * 100}%`;
   const current = INTERACTION_BUCKETS[index] ?? "0";
@@ -160,16 +142,12 @@ export function InteractionDial({ value, base, path = "/leads" }: InteractionDia
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
       onKeyDown={onKeyDown}
-      // pan-y: vertical page scroll still works; horizontal movement drives the dial.
-      // Width: just fits icon + "Count" at rest (6.75rem), and grows to the dial (12rem) on open. Explicit
-      // widths so the change can animate; overflow-hidden clips the content while it grows or shrinks.
       className={cn(
         "flex h-12 shrink-0 cursor-pointer touch-pan-y select-none items-center gap-2 overflow-hidden rounded-full bg-ink py-1.5 pl-1.5 text-white",
         "transition-[width,padding,background-color] duration-300 ease-[var(--ease-standard)] hover:bg-ink/90",
         open ? "w-48 pr-1.5" : "w-[6.75rem] pr-3.5",
       )}
     >
-      {/* Same tile as the branch chip (white icon on a light circle). Open, the icon turns into the close cross. */}
       <span ref={iconRef} aria-hidden="true" className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15">
         <ChatIcon width={18} height={18} className={cn("absolute transition-[opacity,rotate,scale] duration-300", open && "rotate-90 scale-50 opacity-0")} />
         <CloseIcon width={18} height={18} className={cn("absolute transition-[opacity,rotate,scale] duration-300", !open && "-rotate-90 scale-50 opacity-0")} />
@@ -177,7 +155,6 @@ export function InteractionDial({ value, base, path = "/leads" }: InteractionDia
 
       {open ? (
         <div ref={trackRef} aria-hidden="true" className="dial-track relative h-9 min-w-0 flex-1 rounded-full bg-white/[0.07]">
-          {/* The lens: rests on the chosen stop and follows the finger while sliding. */}
           <span
             style={{ left: lensLeft }}
             className={cn(

@@ -11,16 +11,13 @@ import { useViewer } from "./viewer";
 
 interface AppBarProps {
   title: string;
-  /** Sub-screens: shows a back button before the title. Root screens show the title on its own. */
   backHref?: string;
-  /** Optional breadcrumb label for the parent screen, e.g. "Leads" on Lead Information. */
   parent?: string;
   actions?: React.ReactNode;
 }
 
 const circle = "press inline-flex size-11 shrink-0 items-center justify-center rounded-full";
 
-/** Screen header, pinned to the top: greeting or back + title on the left, refresh + avatar on the right. */
 export function AppBar({ title, backHref, parent, actions }: AppBarProps) {
   const router = useRouter();
   const viewer = useViewer();
@@ -50,10 +47,6 @@ export function AppBar({ title, backHref, parent, actions }: AppBarProps) {
           </div>
         )}
         {actions}
-        {/*
-          While something is pending the wheel sits exactly over Refresh (no one refreshes mid-request),
-          so the bar never shifts. pointer-events-none: nothing is disabled, taps still reach the button.
-        */}
         <div className="relative shrink-0">
           <button
             type="button"

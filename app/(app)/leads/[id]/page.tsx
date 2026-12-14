@@ -22,9 +22,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   const lead = await getLead(actor, parsedId.data);
   if (!lead) notFound();
   const [interactions, branches] = await Promise.all([listInteractionsForLead(actor, lead.id), listBranches(actor)]);
-  // Shown next to the branch name in the read-only summary.
   const branchLocation = branches.find((b) => b.id === lead.branchId)?.location;
-  // A closed lead (Rejected or Purchased) needs no further follow-ups.
   const closed = lead.status === "Rejected" || lead.status === "Purchased";
 
   return (
@@ -47,7 +45,6 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             </EmptyState>
           ) : (
             <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {/* Listed newest first, so the newest is "N of N" and the oldest is the 1st. */}
               {interactions.map((i, index) => (
                 <InteractionItem
                   key={i.id}
@@ -60,7 +57,6 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           )}
         </section>
 
-        {/* Keeps the last card clear of the floating Log interaction button on phones. */}
         {closed ? null : <div aria-hidden="true" className="h-16 lg:hidden" />}
       </PageBody>
     </>

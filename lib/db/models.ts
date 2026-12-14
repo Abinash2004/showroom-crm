@@ -89,7 +89,6 @@ export interface ActivityLogDoc {
 }
 
 function getModel<T>(name: string, schema: Schema<T>): Model<T> {
-  // Dev only: drop the model cached on the global mongoose instance so schema edits (e.g. enum changes) apply after HMR.
   if (process.env.NODE_ENV === "development" && mongoose.models[name]) mongoose.deleteModel(name);
   return (mongoose.models[name] as Model<T> | undefined) ?? mongoose.model<T>(name, schema);
 }
@@ -201,7 +200,6 @@ activityLogSchema.index({ entity: 1, entityId: 1, createdAt: -1 });
 activityLogSchema.index({ createdAt: -1 });
 activityLogSchema.index({ entity: 1, createdAt: -1 });
 
-// Activity logs are append-only: block every update/delete path at the model layer.
 const immutable = (): never => {
   throw new Error("Activity logs are immutable");
 };

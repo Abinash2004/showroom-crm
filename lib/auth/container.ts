@@ -7,7 +7,6 @@ import { mongoActivityRecorder } from "@/lib/db/activity";
 
 let service: AuthService | undefined;
 
-/** Composition root: wires the AuthService to its MongoDB adapters. */
 export function getAuthService(): AuthService {
   service ??= new AuthService({
     users: new MongoUserAuthRepository(),

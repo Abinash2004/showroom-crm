@@ -2,7 +2,6 @@
 
 import { createContext, useContext } from "react";
 
-/** Display-only details of the signed-in user, taken from the already-verified session in the app layout. */
 export interface Viewer {
   name: string;
   isAdmin: boolean;

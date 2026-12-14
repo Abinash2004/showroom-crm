@@ -2,7 +2,6 @@ import type { ActivityAction, ActivityEntity, LeadStatus } from "@/lib/constants
 
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
-/** Authenticated principal derived from the session on every request. */
 export interface Actor {
   id: string;
   name: string;
@@ -50,7 +49,6 @@ export interface LeadDTO {
   updatedAt: string;
 }
 
-/** A lead row on the list: the lead plus how many interactions it has. */
 export interface LeadListItem extends LeadDTO {
   interactionCount: number;
 }
@@ -69,11 +67,8 @@ export interface InteractionDTO {
 export interface InteractionReportRow extends InteractionDTO {
   customerName: string;
   customerPhone: string;
-  /** The lead's current status (not its status when this follow-up was logged). */
   leadStatus: LeadStatus;
-  /** 1-based position of this follow-up in its lead's history (oldest first, by date then creation). */
   sequence: number;
-  /** Number of follow-ups the lead has in total. */
   sequenceTotal: number;
 }
 
@@ -81,7 +76,6 @@ export interface ActivityDTO {
   id: string;
   entity: ActivityEntity;
   entityId: string;
-  /** Readable name of the record the entry is about (branch / user name, the lead's customer). */
   subject: string;
   action: ActivityAction;
   changes: Record<string, { from: Json; to: Json }>;

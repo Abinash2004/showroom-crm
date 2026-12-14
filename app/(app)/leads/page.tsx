@@ -32,13 +32,9 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const actor = await requireActor();
   const query = await searchParams;
   const parsed = leadFilterSchema.parse(query);
-  // Always exactly one branch: the link's, else the one remembered from the last pick (shared with Follow-ups),
-  // else the first active branch. Each is used only if the user may see it.
   const [branches, remembered] = await Promise.all([listBranches(actor), rememberedBranchId()]);
-  // Status defaults to Opened (the leads that need work); "All" is the explicit `status=all`, which the schema reads as no filter.
   const status = query.status === "all" ? undefined : (parsed.status ?? "Opened");
   const filters = { ...parsed, status, branchId: resolveBranchId(branches, parsed.branchId, remembered) };
-  // What goes in links: always explicit, so a refinement (search, dates, branch) never flips Opened back and forth.
   const statusKey = filters.status ?? "all";
 
   const [result, counts] = await Promise.all([listLeads(actor, filters), leadStatusCounts(actor, filters)]);
@@ -57,7 +53,6 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const presets = datePresets(today);
   const activePreset = matchPreset(presets, filters.from, filters.to);
   const customActive = Boolean((filters.from || filters.to) && !activePreset);
-  // Branch is the scope (shown in its chip), not a refinement: the empty-state reset keeps it.
   const clearHref = buildHref("/leads", { status: statusKey, branchId: filters.branchId });
   const anyFilter = Boolean(filters.q || filters.from || filters.to || filters.interactions);
   const renderPreset = (p: DatePreset) => {
@@ -88,20 +83,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     </li>
   );
   const allCount = LEAD_STATUSES.reduce((sum, s) => sum + counts[s], 0);
-  // Rows sit 10px apart, matching the 10px gap between chips. Each chip row keeps 4px vertical padding so press
-  // scale and focus rings aren't clipped by the scroll container; margins top it up to 10px.
-  // Keyed: built on the server and rendered inside the client list's sticky header next to the client's own
-  // children, where React needs a key on an element it didn't create itself.
   const filtersSection = (
     <section key="filters" aria-label="Find leads">
-      {/* Search and branch share one row: the branch chip is only as wide as its text (capped at 45%), search takes the rest. */}
       <div className="flex items-center gap-2.5">
         <LeadSearch
           query={filters.q ?? ""}
           base={{ status: statusKey, interactions: filters.interactions, branchId: filters.branchId, from: filters.from, to: filters.to }}
         />
         {branches.length > 1 ? (
-          // Capped at 45% so the search box keeps room to type; long names truncate.
           <div className="min-w-0 max-w-[45%] shrink-0">
             <BranchSwitcher
               branches={branches.map((b) => ({ id: b.id, name: b.name, location: b.location, isActive: b.isActive }))}
@@ -115,7 +104,6 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
       <nav aria-label="Filter by status" className={`${CHIP_SCROLLER} mt-1.5`}>
         <ul className={CHIP_LIST}>
-          {/* Opened first (the default view), "All" last. */}
           {[...LEAD_STATUSES, undefined].map((s) => (
             <li key={s ?? "all"} className={CHIP_ITEM}>
               <ChipLink href={href({ status: s ?? "all" })} active={filters.status === s} tone="solid">
@@ -129,7 +117,6 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
       <ChipRow label="Quick filters" className="mt-0.5" resetKey={`${filters.branchId ?? ""}|${filters.from ?? ""}|${filters.to ?? ""}`}>
         <ul className={CHIP_LIST}>
-          {/* "Pick dates" leads by default (most used); a selected preset moves in front of it so it stays in view. */}
           {activePreset ? renderPreset(activePreset) : null}
           {dateSheet}
           {presets.map((p) => (p.id === activePreset?.id ? null : renderPreset(p)))}
@@ -138,7 +125,6 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     </section>
   );
 
-  // Interaction count dial, at the right of the "1-10 of 16 leads" row.
   const interactionFilter = <InteractionDial value={filters.interactions} base={{ ...base, interactions: undefined }} />;
 
   return (

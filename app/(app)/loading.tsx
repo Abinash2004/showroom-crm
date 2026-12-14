@@ -6,7 +6,6 @@ export default function Loading() {
     <div role="status" aria-label="Loading">
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
         <Skeleton className="h-8 flex-1 rounded-full" />
-        {/* In the Refresh slot, like the app bar's wheel: the tap was received, the next screen is on its way. */}
         <WheelLoader />
         <Skeleton className="size-11 rounded-full" />
       </div>

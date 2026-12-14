@@ -9,10 +9,6 @@ import { interactionFilterSchema } from "@/lib/validators/entities";
 import { parseInput } from "@/lib/validators/parse";
 import { runAction } from "./run";
 
-/**
- * Next page of the follow-up list for mobile infinite scroll. Read-only, so it uses the session check
- * without the write rate limit. Branch scope is enforced inside `interactionReport`.
- */
 export async function loadFollowUpsPageAction(
   params: Record<string, string | undefined>,
   page: number,

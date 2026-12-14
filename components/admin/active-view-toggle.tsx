@@ -12,15 +12,9 @@ interface ActiveViewToggleProps {
   view: ActiveView;
   counts: Record<ActiveView, number>;
   path: string;
-  /** Accessible name, e.g. "Filter branches by status". */
   label: string;
 }
 
-/**
- * Active / Inactive filter as one capsule split down the middle: the selected half is Obsidian (count in the
- * accent green), the other half is the light pebble. Tap either half to switch. The default view links to the
- * clean URL, and `replace` keeps filter changes out of the back stack, like the other filter chips.
- */
 export function ActiveViewToggle({ view, counts, path, label }: ActiveViewToggleProps) {
   return (
     <nav aria-label={label} className="flex h-12 min-w-0 flex-1 overflow-hidden rounded-full md:w-80 md:flex-none">

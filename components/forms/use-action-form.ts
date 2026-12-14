@@ -17,16 +17,12 @@ const INITIAL: FormState = { error: null, values: {}, successCount: 0 };
 function snapshot(fd: FormData): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const key of new Set(fd.keys())) {
-    if (/password/i.test(key)) continue; // never echo secrets back into the DOM
+    if (/password/i.test(key)) continue;
     out[key] = fd.getAll(key).filter((v): v is string => typeof v === "string");
   }
   return out;
 }
 
-/**
- * Validates with the same Zod schema as the server before submitting, then calls the Server Action.
- * Submitted values are kept in state because React resets uncontrolled fields after every form action.
- */
 export function useActionForm(schema: z.ZodType, action: (fd: FormData) => Promise<ActionResult>) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(async (prev, fd) => {
     const values = snapshot(fd);

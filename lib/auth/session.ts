@@ -35,21 +35,18 @@ export async function clearSessionCookie(): Promise<void> {
   (await cookies()).delete(SESSION_COOKIE);
 }
 
-/** Per-request memoized actor lookup. Always hits the DB-backed session, so deactivation takes effect immediately. */
 export const getActor = cache(async (): Promise<Actor | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   return getAuthService().authenticate(token);
 });
 
-/** For pages/layouts: redirects to /login when unauthenticated. */
 export async function requireActor(): Promise<Actor> {
   const actor = await getActor();
   if (!actor) redirect("/login");
   return actor;
 }
 
-/** For admin pages: 404 for non-admins so admin routes are not discoverable. */
 export async function requireAdminPage(): Promise<Actor> {
   const actor = await requireActor();
   if (!actor.isAdmin) notFound();
@@ -58,7 +55,6 @@ export async function requireAdminPage(): Promise<Actor> {
 
 const writeLimiter = new MongoRateLimiter();
 
-/** For Server Actions: throws typed errors and applies the per-user write rate limit. */
 export async function requireWriteActor(): Promise<{ actor: Actor; req: RequestInfo }> {
   const actor = await getActor();
   if (!actor) throw new AppError("UNAUTHENTICATED", "Your session has expired. Please sign in again.");

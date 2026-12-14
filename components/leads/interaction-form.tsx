@@ -9,7 +9,6 @@ import { useActionForm } from "@/components/forms/use-action-form";
 
 interface InteractionFormProps {
   leadId: string;
-  /** Called after a successful save, e.g. to close the sheet. */
   onDone?: () => void;
 }
 
@@ -22,7 +21,6 @@ export function InteractionForm({ leadId, onDone }: InteractionFormProps) {
     <form action={form.formAction} noValidate className="space-y-4" key={form.successCount}>
       <FormError error={form.error} />
       <input type="hidden" name="leadId" value={leadId} />
-      {/* The server stamps the real time on save; this shows the current time. */}
       <StampField label="Date" />
       <TextAreaField
         label="Outcome"

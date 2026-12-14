@@ -12,7 +12,6 @@ import {
   requiredText,
 } from "./common";
 
-/* ---------- Branch ---------- */
 export const branchCreateSchema = z.object({
   code: employeeCodeSchema,
   name: requiredText("Name", 100),
@@ -21,7 +20,6 @@ export const branchCreateSchema = z.object({
 });
 export const branchUpdateSchema = branchCreateSchema.omit({ code: true });
 
-/* ---------- User ---------- */
 const branchIdsSchema = z.preprocess(
   (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]),
   z.array(objectIdSchema).max(100),
@@ -42,8 +40,6 @@ export const userCreateSchema = z
   .refine(needsBranch, needsBranchIssue);
 export const userUpdateSchema = z.object(userBaseShape).refine(needsBranch, needsBranchIssue);
 
-/* ---------- Lead ---------- */
-// Visit date is not an input: the server stamps it with the current date and time when the lead is created.
 export const leadCreateSchema = z.object({
   branchId: objectIdSchema,
   customerName: requiredText("Customer name", 100),
@@ -52,21 +48,17 @@ export const leadCreateSchema = z.object({
   customerLocation: optionalText(200),
   vehicleDetails: optionalText(500),
 });
-/** After creation only status, customer location and vehicle details can change (for every user, admins included). */
 export const leadEditSchema = z.object({
   status: leadStatusSchema,
   customerLocation: optionalText(200),
   vehicleDetails: optionalText(500),
 });
 
-/* ---------- Interaction ---------- */
-// Interactions are write-once: logged with a server timestamp, never edited. Date is not an input.
 export const interactionCreateSchema = z.object({
   leadId: objectIdSchema,
   outcome: requiredText("Outcome", 2000),
 });
 
-/* ---------- Filters (URL search params). Invalid values fall back to "no filter". ---------- */
 const firstValue = (v: unknown): unknown => (Array.isArray(v) ? v[0] : v);
 const blankToUndefined = (v: unknown): unknown => {
   const f = firstValue(v);

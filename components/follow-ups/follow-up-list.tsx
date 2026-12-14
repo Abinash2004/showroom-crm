@@ -8,23 +8,15 @@ import type { InteractionReportRow, Page } from "@/lib/types";
 import { FollowUpCard } from "./follow-up-card";
 
 interface FollowUpListProps {
-  /** First page, rendered on the server. */
   initial: Page<InteractionReportRow>;
-  /** Active filters (q, branchId, from, to), sent back when loading more. */
   params: Record<string, string | undefined>;
   query?: string;
-  /** Search and filter chips, pinned together with the result count. */
   header: React.ReactNode;
-  /** Previous/Next links, shown from 768px up. */
   pagination: React.ReactNode;
 }
 
 type LoadState = "idle" | "loading" | "error";
 
-/**
- * Phones: infinite scroll, 10 follow-ups at a time, triggered when the end of the list comes near.
- * Tablet/desktop: the server-rendered page plus Previous/Next links.
- */
 export function FollowUpList({ initial, params, query, header, pagination }: FollowUpListProps) {
   const [items, setItems] = useState(initial.items);
   const [page, setPage] = useState(initial.page);
@@ -34,7 +26,6 @@ export function FollowUpList({ initial, params, query, header, pagination }: Fol
   const sentinel = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
 
-  // New server data (filter change, refresh button): start over from it.
   if (initial !== source) {
     setSource(initial);
     setItems(initial.items);
@@ -57,7 +48,6 @@ export function FollowUpList({ initial, params, query, header, pagination }: Fol
       return;
     }
     setItems((prev) => {
-      // Follow-ups logged while scrolling shift the offsets; drop repeats by id (O(n) with a Set).
       const seen = new Set(prev.map((i) => i.id));
       return [...prev, ...result.data.items.filter((i) => !seen.has(i.id))];
     });
@@ -69,7 +59,6 @@ export function FollowUpList({ initial, params, query, header, pagination }: Fol
   useEffect(() => {
     const el = sentinel.current;
     if (!el || !hasMore || state === "error") return;
-    // The sentinel is display:none from 768px up, so it never intersects there.
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) void loadMore();
     }, { rootMargin: "0px 0px 600px 0px" });
@@ -94,7 +83,6 @@ export function FollowUpList({ initial, params, query, header, pagination }: Fol
       </StickyHeader>
 
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {/* From 768px up only the server page is shown, so a resize never mixes pages with the links. */}
         {items.map((item, i) => (
           <FollowUpCard key={item.id} item={item} className={i < initial.items.length ? undefined : "md:hidden"} />
         ))}
@@ -114,7 +102,6 @@ export function FollowUpList({ initial, params, query, header, pagination }: Fol
               <>
                 <Skeleton className="h-28" />
                 <Skeleton className="h-28" />
-                {/* Keyboard and screen-reader fallback for the automatic loading. */}
                 <button type="button" onClick={() => void loadMore()} className="sr-only focus:not-sr-only focus:block focus:w-full focus:rounded-xl focus:p-3 focus:text-center">
                   Load more follow-ups
                 </button>

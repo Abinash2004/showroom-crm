@@ -114,7 +114,6 @@ export async function updateUser(actor: Actor, id: string, input: UserUpdateInpu
     if (Object.keys(changes).length > 0) {
       await logActivity({ entity: "user", entityId: id, action: "update", changes, actionBy: actor.id, actionIP: ip });
     }
-    // Authorization is re-read from the DB on every request, so role/branch changes apply immediately.
     return dtoAfter;
   } catch (err) {
     if (isDuplicateKey(err)) throw new AppError("CONFLICT", "This phone number is already in use.", { phone: ["Already in use"] });
@@ -122,7 +121,6 @@ export async function updateUser(actor: Actor, id: string, input: UserUpdateInpu
   }
 }
 
-/** Deactivating revokes every open session so the user is signed out immediately. */
 export async function setUserActive(actor: Actor, id: string, isActive: boolean, ip: string): Promise<void> {
   assertAdmin(actor);
   if (id === actor.id && !isActive) throw new AppError("FORBIDDEN", "You cannot deactivate your own account.");
@@ -157,7 +155,6 @@ interface LeanSessionJoin {
   user: { name: string; phone: string };
 }
 
-/** Currently logged-in sessions (not revoked, not expired). */
 export async function listActiveSessions(actor: Actor): Promise<ActiveSessionDTO[]> {
   assertAdmin(actor);
   await connectDb();

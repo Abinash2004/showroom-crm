@@ -7,7 +7,6 @@ import { Sheet } from "@/components/ui/sheet";
 import type { BranchDTO } from "@/lib/types";
 import { BranchForm } from "./branch-form";
 
-/** "New branch" button that opens the create form in a sheet; closes after saving. */
 export function NewBranchSheet() {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -28,11 +27,6 @@ export function NewBranchSheet() {
   );
 }
 
-/**
- * Branch card that is itself the edit trigger: tapping anywhere opens the edit sheet.
- * The trigger is stretched under the content (which ignores pointer events); interactive bits inside
- * `children` (e.g. Deactivate) opt back in with `pointer-events-auto`, so no button is nested in another.
- */
 export function EditableBranchCard({ branch, children }: { branch: BranchDTO; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -43,7 +37,6 @@ export function EditableBranchCard({ branch, children }: { branch: BranchDTO; ch
         onOpenChange={setOpen}
         title="Edit branch"
         description={`${branch.name}, ${branch.location}, code ${branch.code}`}
-        // Header shows which branch this is, in the card's tag style.
         meta={
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-status-opened/12 px-2.5 py-1 text-xs font-semibold leading-4 text-status-opened">
@@ -57,7 +50,6 @@ export function EditableBranchCard({ branch, children }: { branch: BranchDTO; ch
             </span>
           </div>
         }
-        // Start in the Name field rather than on the close button.
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           (e.currentTarget as HTMLElement | null)?.querySelector<HTMLInputElement>("input[name=name]")?.focus();

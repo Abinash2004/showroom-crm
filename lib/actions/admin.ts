@@ -23,7 +23,6 @@ export async function createBranchAction(formData: FormData): Promise<ActionResu
     const { actor, req } = await requireWriteActor();
     await createBranch(actor, parseInput(branchCreateSchema, formDataToObject(formData)), req.ip);
   });
-  // No redirect: the form lives in a sheet on the branch list, which refreshes in place.
   if (result.ok) {
     revalidatePath("/admin/branches");
     revalidatePath("/admin");
@@ -56,7 +55,6 @@ export async function createUserAction(formData: FormData): Promise<ActionResult
     const { actor, req } = await requireWriteActor();
     await createUser(actor, parseInput(userCreateSchema, formDataToObject(formData)), req.ip);
   });
-  // No redirect: the form lives in a sheet on the user list, which refreshes in place.
   if (result.ok) {
     revalidatePath("/admin/users");
     revalidatePath("/admin");

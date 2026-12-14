@@ -5,14 +5,6 @@ import { formatCardStamp, formatPhone } from "@/lib/format";
 import type { LeadListItem } from "@/lib/types";
 import { NamePhone } from "./name-phone";
 
-/**
- * Lead tile, scanned top to bottom in order of importance:
- *   1. who (name | phone) and where they stand (status),
- *   2. what they want (vehicle) and context (visit date and time, number of interactions),
- *      with the one-tap call beside them.
- * The whole card opens the lead; the call button sits above the stretched link (content ignores
- * pointer events), so there is no interactive element nested inside another.
- */
 export function LeadCard({ lead, className }: { lead: LeadListItem; className?: string }) {
   const phone = formatPhone(lead.customerPhone);
 

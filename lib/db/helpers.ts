@@ -18,7 +18,6 @@ export function escapeRegex(input: string): string {
   return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Branch scope applied inside every query: admins see all, others only their assigned branches. */
 export function branchScope(actor: Actor): { branchId?: { $in: Types.ObjectId[] } } {
   if (actor.isAdmin) return {};
   return { branchId: { $in: actor.branchIds.map(oid) } };
@@ -36,11 +35,6 @@ export function pageWindow(page: number, pageSize: number): { skip: number; limi
   return { skip: (page - 1) * pageSize, limit: pageSize };
 }
 
-/**
- * Inclusive [from, to] range of showroom-local calendar days (IST) for timestamps: `createdAt`, visit dates
- * and interaction dates. "27 Nov" means 27 Nov 00:00 IST (26 Nov 18:30 UTC) up to 27 Nov 23:59:59.999 IST.
- * Older visit/interaction dates stored at UTC midnight (05:30 IST) still land on the right day.
- */
 export function localDayRange(from?: string, to?: string): { $gte?: Date; $lte?: Date } | undefined {
   if (!from && !to) return undefined;
   const offsetMs = APP_TZ_OFFSET_MINUTES * 60_000;

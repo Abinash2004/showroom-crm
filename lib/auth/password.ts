@@ -15,7 +15,6 @@ function derive(password: string, salt: Buffer, n: number, r: number, p: number)
   });
 }
 
-/** scrypt password hashing (memory-hard, built into Node, no native deps). Format: scrypt$N$r$p$salt$hash */
 export class ScryptHasher implements PasswordHasher {
   async hash(password: string): Promise<string> {
     const salt = randomBytes(16);

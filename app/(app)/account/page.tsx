@@ -21,7 +21,6 @@ export default async function AccountPage() {
     <>
       <AppBar title="Account" backHref="/leads" />
       <PageBody className="space-y-3">
-        {/* Same card language as the user cards: avatar + name with role tag, details, then session info. */}
         <section aria-label="Your account" className="rounded-[22px] bg-surface-2 p-4">
           <div className="flex items-center gap-3">
             <span
@@ -56,7 +55,6 @@ export default async function AccountPage() {
 
         <form action={logoutAction}>
           <FormBusySignal />
-          {/* `!`: the ink variant sets text-white; sign out reads in the same red as Deactivate. */}
           <Button type="submit" variant="ink" className="w-full text-[var(--danger-on-ink)]!">
             <LogOutIcon width={18} height={18} aria-hidden="true" /> Sign out
           </Button>

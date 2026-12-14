@@ -20,7 +20,6 @@ export interface ActivityEntry {
   actionIP: string;
 }
 
-/** Append-only write. Nothing in the app can update or delete log rows. */
 export async function logActivity(entry: ActivityEntry): Promise<void> {
   await connectDb();
   await ActivityLogModel.create({
@@ -46,7 +45,6 @@ interface LeanLog {
   createdAt: Date;
 }
 
-/** Entries per entity for the current date range (entity filter itself ignored). One aggregation, served by { createdAt }. */
 export async function activityEntityCounts(
   actor: Actor,
   filters: Pick<ActivityFilters, "from" | "to">,
@@ -54,7 +52,6 @@ export async function activityEntityCounts(
   assertAdmin(actor);
   await connectDb();
   const match: Record<string, unknown> = {};
-  // createdAt is a real timestamp: filter by showroom-local (IST) days, not UTC days.
   const range = localDayRange(filters.from, filters.to);
   if (range) match.createdAt = range;
   const rows = await ActivityLogModel.aggregate<{ _id: ActivityEntity; n: number }>([
@@ -66,10 +63,6 @@ export async function activityEntityCounts(
   return counts;
 }
 
-/**
- * Readable subject per log row ("entity:id" -> name), resolved set-based: one `$in` query per entity type
- * (interactions need one extra hop to their lead), never a query per row.
- */
 async function subjectMap(rows: LeanLog[]): Promise<Map<string, string>> {
   const ids: Record<ActivityEntity, Types.ObjectId[]> = { branch: [], user: [], lead: [], interaction: [] };
   for (const r of rows) ids[r.entity].push(r.entityId);
@@ -107,7 +100,6 @@ export async function listActivity(actor: Actor, filters: ActivityFilters): Prom
   await connectDb();
   const filter: Record<string, unknown> = {};
   if (filters.entity) filter.entity = filters.entity;
-  // createdAt is a real timestamp: filter by showroom-local (IST) days, not UTC days.
   const range = localDayRange(filters.from, filters.to);
   if (range) filter.createdAt = range;
   const { skip, limit } = pageWindow(filters.page, PAGE_SIZE);
@@ -116,7 +108,6 @@ export async function listActivity(actor: Actor, filters: ActivityFilters): Prom
     ActivityLogModel.countDocuments(filter),
   ]);
 
-  // One set-based lookup for actor names instead of a query per row.
   const userIds = [...new Set(rows.map((r) => r.actionBy.toHexString()))].map(oid);
   const users = await UserModel.find({ _id: { $in: userIds } }, { name: 1 }).lean<{ _id: Types.ObjectId; name: string }[]>();
   const names = new Map(users.map((u) => [u._id.toHexString(), u.name]));

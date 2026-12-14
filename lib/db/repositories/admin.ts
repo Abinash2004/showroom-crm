@@ -12,7 +12,6 @@ export interface AdminOverview {
   activity: { today: number };
 }
 
-/** Start of the current day in the showroom timezone, as a UTC instant. */
 function startOfToday(now: Date): Date {
   const offset = APP_TZ_OFFSET_MINUTES * 60_000;
   const local = new Date(now.getTime() + offset);
@@ -20,7 +19,6 @@ function startOfToday(now: Date): Date {
   return new Date(local.getTime() - offset);
 }
 
-/** Headline counts for the admin hub. All counts run in parallel; each is an indexed or small-collection count. */
 export async function adminOverview(actor: Actor): Promise<AdminOverview> {
   assertAdmin(actor);
   await connectDb();

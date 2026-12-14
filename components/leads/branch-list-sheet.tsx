@@ -12,7 +12,6 @@ export interface BranchOption {
   isActive: boolean;
 }
 
-/** Show a search box in the sheet only when the list is long enough to need it. */
 const SEARCH_THRESHOLD = 7;
 
 function BranchLabel({
@@ -26,7 +25,6 @@ function BranchLabel({
   inactive?: boolean;
   selected: boolean;
 }) {
-  // One line on every screen size: name, then location to its right, then the inactive note.
   return (
     <span className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
       <span className={cn("min-w-0 shrink truncate text-base font-semibold", selected && "text-[var(--accent-on-ink)]")}>{name}</span>
@@ -43,7 +41,6 @@ function BranchLabel({
   );
 }
 
-/** Compact two-line label: name on top, location below. Fits a 48px control. */
 export function CompactBranchLabel({
   name,
   location,
@@ -72,10 +69,6 @@ interface BranchListSheetProps {
   description: string;
 }
 
-/**
- * Bottom sheet with every branch as a large two-line row (name + location).
- * One tap selects and closes. A search box appears for long lists.
- */
 export function BranchListSheet({ branches, selectedId, onSelect, trigger, title, description }: BranchListSheetProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -94,7 +87,6 @@ export function BranchListSheet({ branches, selectedId, onSelect, trigger, title
 
   const rowClass = (active: boolean) =>
     cn(
-      // Same language as the chips: pebble tile at rest, Obsidian when selected (name in the accent green).
       "press flex min-h-16 w-full items-center gap-3 rounded-[22px] px-3 py-2.5 text-left transition-colors",
       active ? "bg-ink text-white" : "bg-surface-2 text-fg hover:bg-surface-2-hover",
     );

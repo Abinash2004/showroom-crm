@@ -9,16 +9,11 @@ import { useActionForm } from "@/components/forms/use-action-form";
 import type { BranchDTO } from "@/lib/types";
 import { BranchField } from "./branch-field";
 
-/**
- * New-lead form. On success the server action redirects to the new lead. Name, phones and branch are fixed
- * from here on; only status, location and vehicle details can be edited on the lead page.
- */
 export function LeadForm({ branches }: { branches: BranchDTO[] }) {
   const form = useActionForm(leadCreateSchema, createLeadAction);
   return (
     <form action={form.formAction} noValidate className="space-y-4">
       <FormError error={form.error} />
-      {/* Paired fields share a row 50/50; min-w-0 lets the narrow columns shrink below their content width. */}
       <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 [&>*]:min-w-0">
         <BranchField
           name="branchId"
@@ -27,7 +22,6 @@ export function LeadForm({ branches }: { branches: BranchDTO[] }) {
           defaultValue={form.value("branchId")}
           error={form.fieldError("branchId")}
         />
-        {/* The server stamps the real time on save; this shows the current time. */}
         <StampField label="Visit date" />
       </div>
       <TextField

@@ -13,7 +13,6 @@ function normalize(value: unknown): Json {
   return String(value);
 }
 
-/** Field-level diff for the activity log. Only listed fields are compared; O(fields). */
 export function computeChanges(
   before: Record<string, unknown>,
   after: Record<string, unknown>,
@@ -28,7 +27,6 @@ export function computeChanges(
   return changes;
 }
 
-/** Snapshot of a created record for the activity log (`from` is always null). */
 export function creationChanges(
   record: Record<string, unknown>,
   fields: readonly string[],

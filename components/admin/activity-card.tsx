@@ -6,22 +6,14 @@ import { formatDateTime } from "@/lib/format";
 import type { ActivityDTO } from "@/lib/types";
 import { describeIp } from "@/lib/user-agent";
 
-/** Action capsule in the status-tag style: green created, blue updated, red deleted. */
 const ACTION_TONE: Record<ActivityAction, string> = {
   create: "bg-status-purchased/12 text-status-purchased",
   update: "bg-status-booked/12 text-status-booked",
   delete: "bg-status-rejected/12 text-status-rejected",
 };
 
-/** Values longer than this take the full width of the created grid instead of half. */
 const WIDE_VALUE = 24;
 
-/**
- * Activity entry, same layout as the other list cards:
- *   1. which record (type, subject) + action tag,
- *   2. what changed: a compact grid for a new record, label above `old -> new` for an update,
- *   3. who (name, IP) and when.
- */
 export function ActivityCard({ entry, branchNames }: { entry: ActivityDTO; branchNames: ReadonlyMap<string, string> }) {
   const created = entry.action === "create";
   const rows = Object.entries(entry.changes)
@@ -32,12 +24,10 @@ export function ActivityCard({ entry, branchNames }: { entry: ActivityDTO; branc
       from: formatValue(entry.entity, field, c.from, branchNames),
       to: formatValue(entry.entity, field, c.to, branchNames),
     }))
-    // A new record has no "before"; only list the values it was created with.
     .filter((r) => !created || r.to !== null);
 
   return (
     <article className="flex h-full flex-col rounded-[22px] bg-surface-2 p-4">
-      {/* 1. Record + action */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-muted">{ENTITY_LABEL[entry.entity]}</p>
@@ -48,7 +38,6 @@ export function ActivityCard({ entry, branchNames }: { entry: ActivityDTO; branc
         </span>
       </div>
 
-      {/* 2. Changes */}
       {rows.length > 0 ? (
         created ? (
           <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-2xl bg-surface p-3">
@@ -77,7 +66,6 @@ export function ActivityCard({ entry, branchNames }: { entry: ActivityDTO; branc
         )
       ) : null}
 
-      {/* 3. Who, from where, when */}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-3 text-xs text-muted">
         <span className="flex min-w-0 items-center gap-1.5">
           <UserIcon aria-hidden="true" width={13} height={13} className="shrink-0" />

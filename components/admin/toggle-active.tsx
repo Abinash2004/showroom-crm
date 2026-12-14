@@ -17,10 +17,6 @@ interface ToggleActiveProps {
 const chip =
   "press inline-flex h-9 shrink-0 items-center rounded-full bg-ink px-3.5 text-xs font-semibold transition-colors hover:bg-ink/90 disabled:opacity-60";
 
-/**
- * Dark chip action; the text colour carries the meaning: red to deactivate, green to activate.
- * Deactivating a user signs them out at once, so it asks first in an in-app confirmation sheet.
- */
 export function ToggleActive({ kind, id, name, isActive }: ToggleActiveProps) {
   const [pending, startTransition] = useTransition();
   useBusySignal(pending);
@@ -63,7 +59,6 @@ export function ToggleActive({ kind, id, name, isActive }: ToggleActiveProps) {
             <Button variant="tonal" onClick={() => setConfirmOpen(false)} disabled={pending}>
               Cancel
             </Button>
-            {/* `!`: the ink variant sets text-white; the red has to win over it. */}
             <Button variant="ink" onClick={run} disabled={pending} className="text-[var(--danger-on-ink)]!">
               {pending ? "Deactivating..." : "Deactivate"}
             </Button>

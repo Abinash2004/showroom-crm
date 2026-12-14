@@ -44,7 +44,6 @@ const toDTO = (i: LeanInteraction, names: Map<string, string>): InteractionDTO =
   updatedAt: iso(i.updatedAt),
 });
 
-/** Verifies the lead exists inside the actor's branch scope. */
 async function assertLeadAccess(actor: Actor, leadId: string): Promise<void> {
   const lead = await LeadModel.exists({ _id: oid(leadId), ...branchScope(actor) });
   if (!lead) throw new AppError("NOT_FOUND", "Lead not found.");
@@ -67,7 +66,6 @@ export async function createInteraction(actor: Actor, input: InteractionCreateIn
   const doc = await InteractionModel.create({
     leadId: oid(input.leadId),
     outcome: input.outcome,
-    // Stamped by the server, never taken from the client.
     date: new Date(),
     actionBy: oid(actor.id),
     createdBy: oid(actor.id),
@@ -89,11 +87,6 @@ interface ReportRow extends LeanInteraction {
   lead: { customerName: string; customerPhone: string; status: LeadStatus };
 }
 
-/**
- * Position of each row within its lead's follow-ups ("2nd of 3"), ordered by date then _id.
- * One aggregation for the whole page; each lookup is an equality on leadId, served by the
- * { leadId, date, _id } index. Cost: O(page size x follow-ups per lead).
- */
 async function sequenceMap(rows: LeanInteraction[]): Promise<Map<string, { n: number; total: number }>> {
   if (rows.length === 0) return new Map();
   const out = await InteractionModel.aggregate<{ _id: Types.ObjectId; pos: { n: number; total: number } | null }>([
@@ -128,7 +121,6 @@ async function sequenceMap(rows: LeanInteraction[]): Promise<Map<string, { n: nu
   return new Map(out.map((o) => [o._id.toHexString(), { n: o.pos?.n ?? 1, total: o.pos?.total ?? 1 }]));
 }
 
-/** Interaction report across the actor's branches. Branch scope is applied on the joined lead. */
 export async function interactionReport(actor: Actor, filters: InteractionFilters): Promise<Page<InteractionReportRow>> {
   await connectDb();
   if (filters.branchId && !canAccessBranch(actor, filters.branchId)) {
@@ -138,7 +130,6 @@ export async function interactionReport(actor: Actor, filters: InteractionFilter
   if (filters.branchId) leadMatch.branchId = oid(filters.branchId);
   if (filters.q) Object.assign(leadMatch, customerSearchFilter(filters.q));
   const match: Record<string, unknown> = {};
-  // Interaction dates are timestamps: filter by showroom-local (IST) days.
   const range = localDayRange(filters.from, filters.to);
   if (range) match.date = range;
   const { skip, limit } = pageWindow(filters.page, FOLLOW_UP_PAGE_SIZE);

@@ -12,7 +12,6 @@ export const runtime = "nodejs";
 
 type Tone = "neutral" | "warn" | "danger" | "success";
 
-/** Same capsule style as the lead status tags: the tone's colour as text on a 12% tint of it. */
 const TONES: Record<Tone, string> = {
   neutral: "bg-surface text-muted",
   warn: "bg-status-opened/12 text-status-opened",
@@ -30,21 +29,12 @@ interface HubCardProps {
   title: string;
   text: string;
   icon: React.ReactNode;
-  /** Headline number, shown in the dark chip with its unit, e.g. 2 + "active". */
   value: number;
   unit: string;
-  /** Secondary context in the footer, e.g. "of 4 total". */
   detail?: string;
   tags?: Tag[];
 }
 
-/**
- * Admin hub card, same layout as the lead and follow-up cards:
- *   1. title with any attention tags on the right,
- *   2. what the section is for,
- *   3. footer with context on the left and the key number in a dark chip on the right.
- * The whole card is one link.
- */
 function HubCard({ href, title, text, icon, value, unit, detail, tags = [] }: HubCardProps) {
   return (
     <li className="min-w-0">
@@ -52,7 +42,6 @@ function HubCard({ href, title, text, icon, value, unit, detail, tags = [] }: Hu
         href={href}
         className="press flex h-full min-h-12 flex-col rounded-[22px] bg-surface-2 p-4 transition-colors hover:bg-surface-2-hover"
       >
-        {/* 1. Title + tags */}
         <div className="flex items-start justify-between gap-3">
           <h3 className="flex min-w-0 items-center gap-2 text-[1.0625rem] font-semibold leading-snug">
             <span aria-hidden="true" className="shrink-0 text-muted">
@@ -71,10 +60,8 @@ function HubCard({ href, title, text, icon, value, unit, detail, tags = [] }: Hu
           ) : null}
         </div>
 
-        {/* 2. Purpose */}
         <p className="mt-1 text-sm leading-relaxed text-fg/80">{text}</p>
 
-        {/* 3. Context + key number */}
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <p className="min-w-0 truncate text-xs text-muted tabular-nums">{detail}</p>
           <span className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-ink px-3.5 text-xs font-semibold leading-4 tabular-nums text-white">

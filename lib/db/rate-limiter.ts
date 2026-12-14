@@ -4,11 +4,6 @@ import { RateLimitModel } from "./models";
 import type { RateLimiter, RateLimitResult } from "@/lib/auth/ports";
 import type { RateLimitRule } from "@/lib/constants";
 
-/**
- * Fixed-window counter backed by MongoDB. A single atomic upsert with an aggregation pipeline
- * either starts a new window (count=1) or increments the current one, so concurrent serverless
- * invocations cannot under-count. Expired documents are removed by a TTL index.
- */
 export class MongoRateLimiter implements RateLimiter {
   constructor(private readonly now: () => Date = () => new Date()) {}
 
@@ -35,7 +30,6 @@ export class MongoRateLimiter implements RateLimiter {
           lean: true,
         });
       } catch (err) {
-        // Two first-ever hits can race on the unique index; the retry then takes the update path.
         if (attempt === 1 || !(err instanceof Error) || !/E11000/.test(err.message)) throw err;
       }
     }

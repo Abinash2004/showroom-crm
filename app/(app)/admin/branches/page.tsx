@@ -21,7 +21,6 @@ const PATH = "/admin/branches";
 export default async function BranchesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const actor = await requireAdminPage();
   const { status } = activeFilterSchema.parse(await searchParams);
-  // Active branches are what is used day to day, so they are the default view.
   const view: ActiveView = status ?? "active";
   const branches = await listBranches(actor);
   const activeCount = branches.filter((b) => b.isActive).length;
@@ -32,7 +31,6 @@ export default async function BranchesPage({ searchParams }: { searchParams: Pro
     <>
       <AppBar title="Branches" backHref="/admin" parent="Admin" />
       <PageBody wide>
-        {/* Filter capsule just left of New branch; on phones the button takes half the row. */}
         <div className="flex items-center gap-2 md:justify-end md:gap-3">
           <ActiveViewToggle view={view} counts={counts} path={PATH} label="Filter branches by status" />
           <div className="w-1/2 shrink-0 md:w-auto">
@@ -50,12 +48,7 @@ export default async function BranchesPage({ searchParams }: { searchParams: Pro
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {shown.map((b) => (
               <li key={b.id} className="min-w-0">
-                {/*
-                  Name + location and status, phone underneath, then code (left) and Deactivate/Activate (right).
-                  Tapping anywhere else on the card edits it.
-                */}
                 <EditableBranchCard branch={b}>
-                  {/* 1. Name + location on one line, status tag on the right */}
                   <div className="flex items-center justify-between gap-3">
                     <h2 className="flex min-w-0 items-baseline gap-2">
                       <span className="line-clamp-1 shrink-0 text-[1.0625rem] font-semibold leading-snug [overflow-wrap:anywhere]">{b.name}</span>
@@ -74,7 +67,6 @@ export default async function BranchesPage({ searchParams }: { searchParams: Pro
                     </span>
                   </div>
 
-                  {/* 2. Phone and code stacked, Deactivate/Activate beside them (no empty row under the phone) */}
                   <div className="mt-2 flex flex-1 items-end justify-between gap-3">
                     <div className="min-w-0 space-y-2">
                       <p className="flex items-center gap-1.5 text-[0.9375rem] font-semibold tabular-nums tracking-wide">

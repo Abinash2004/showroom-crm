@@ -14,18 +14,9 @@ interface BranchFieldProps {
   error?: string;
 }
 
-/**
- * Branch picker in the branch-chip colours (Obsidian, light icon tile, name in the
- * accent green, location underneath) with the inputs' 16px corners. Same height as the text inputs (py-3 + 24px line + 2px border),
- * so it lines up with the field beside it.
- */
 const control =
   "flex min-h-[3.125rem] w-full items-center gap-2.5 rounded-2xl border bg-ink py-1 pl-1.5 pr-4 text-left text-white transition-colors";
 
-/**
- * Form field version of the branch switcher: tap opens the same branch sheet, one tap picks.
- * The value is posted through a hidden input. With a single branch it is fixed and not tappable.
- */
 export function BranchField({ name, label, branches, defaultValue, error }: BranchFieldProps) {
   const id = useId();
   const labelId = `${id}-label`;
@@ -34,7 +25,6 @@ export function BranchField({ name, label, branches, defaultValue, error }: Bran
   const only = branches.length === 1 ? branches[0] : undefined;
   const [value, setValue] = useState(only?.id ?? defaultValue ?? "");
   const selected = branches.find((b) => b.id === value);
-  // The schema reports an empty id as "Invalid identifier"; say what the user should do instead.
   const message = error ? (selected ? error : "Select a branch") : undefined;
 
   const content = (
@@ -47,7 +37,6 @@ export function BranchField({ name, label, branches, defaultValue, error }: Bran
           name={selected.name}
           location={selected.location}
           nameClassName="text-[var(--accent-on-ink)] lg:shrink-0"
-          // Phones/tablets: location under the name. Desktop: on the same line, to the right.
           className="lg:flex-row lg:items-baseline lg:gap-2"
         />
       ) : (

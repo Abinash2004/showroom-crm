@@ -38,7 +38,6 @@ const ADMIN: Item = { href: "/admin", label: "Admin", icon: (s) => <SettingsIcon
 function Brand() {
   return (
     <Link href="/leads" className="flex items-center gap-2.5 rounded-2xl px-1 py-1">
-      {/* Sidebar only: a larger wheel in its circle (the Obsidian circle is invisible on the Obsidian rail). */}
       <LiveWheelMark className="size-9" wheelClassName="size-[88%]" />
       <span className="font-display text-lg tracking-tight">
         Showroom <span className="font-bold">CRM</span>
@@ -47,11 +46,6 @@ function Brand() {
   );
 }
 
-/**
- * Navigation shell.
- * Phones/tablets (< lg): floating obsidian dock with the emerald "New lead" pill and the main tabs.
- * Desktop (>= lg): floating obsidian sidebar rail with brand, CTA, nav stack and profile card.
- */
 export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
   const viewer = useViewer();
@@ -60,7 +54,6 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <>
-      {/* Desktop rail */}
       <aside
         aria-label="Sidebar"
         className="fixed bottom-4 left-4 top-4 z-30 hidden w-[252px] flex-col justify-between rounded-[28px] bg-ink p-4 text-white shadow-[var(--shadow-rail)] lg:flex"
@@ -111,22 +104,16 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
         </div>
       </aside>
 
-      {/* Mobile dock */}
       <nav
         aria-label="Primary"
         className="fixed inset-x-3.5 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full bg-ink p-1.5 shadow-[var(--shadow-dock)] lg:hidden"
       >
-        {/*
-          The selected tab grows into an emerald pill (icon left, label right); the rest shrink to
-          icon-over-label with no background. Width animates through flex-grow.
-        */}
         <ul className="flex items-center gap-1">
           {[NEW_LEAD, ...items].map((item) => {
             const active = item.match(pathname);
             return (
               <li
                 key={item.href}
-                // Selected pill sizes to its full label (never truncated); the other tabs share the rest equally.
                 className={cn("min-w-0", active ? "shrink-0" : "grow")}
                 style={{ flexBasis: active ? "auto" : 0 }}
               >

@@ -35,7 +35,6 @@ export async function updateLeadAction(leadId: string, formData: FormData): Prom
     return id;
   });
   if (!result.ok) return result;
-  // No redirect: the form is used both in the edit sheet and on the edit page, and each decides where to go.
   revalidatePath("/leads");
   revalidatePath(`/leads/${result.data}`);
   return { ok: true, data: undefined };

@@ -6,7 +6,6 @@ import { CalendarIcon, UserIcon } from "@/components/icons";
 import { formatCardStamp, ordinal } from "@/lib/format";
 import type { InteractionDTO } from "@/lib/types";
 
-/** True when the clamped element hides part of its text. Re-measured on resize. */
 function useIsClamped<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   const [clamped, setClamped] = useState(false);
@@ -24,18 +23,10 @@ function useIsClamped<T extends HTMLElement>() {
 
 interface InteractionItemProps {
   interaction: InteractionDTO;
-  /** 1-based position in the lead's history (oldest first) and the total, e.g. 2 of 3. */
   sequence: number;
   total: number;
 }
 
-/**
- * Interaction card, read-only (interactions are never edited):
- *   1. which interaction ("2nd interaction") with its date and time as a tag,
- *   2. the outcome (two lines),
- *   3. who logged it, with "Show more" when the outcome is cut off.
- * Rows are 12px apart.
- */
 export function InteractionItem({ interaction, sequence, total }: InteractionItemProps) {
   const [readOpen, setReadOpen] = useState(false);
   const { ref, clamped } = useIsClamped<HTMLParagraphElement>();
@@ -62,7 +53,6 @@ export function InteractionItem({ interaction, sequence, total }: InteractionIte
         {interaction.outcome}
       </p>
 
-      {/* mt-auto: in a desktop row the cards share a height, so this line stays at the bottom. */}
       <div className="mt-auto flex min-h-8 items-center justify-between gap-3">
         <p className="flex min-w-0 items-center gap-1 text-xs text-muted">
           <UserIcon aria-hidden="true" width={13} height={13} className="shrink-0" />
@@ -93,7 +83,6 @@ export function InteractionItem({ interaction, sequence, total }: InteractionIte
               </button>
             }
           >
-            {/* Outcome on a pebble panel, scrolling inside the sheet when it is very long. */}
             <p className="soft-scroll max-h-[45dvh] overflow-y-auto whitespace-pre-wrap rounded-[22px] bg-surface-2 p-4 text-[0.9375rem] leading-relaxed text-fg/90 [overflow-wrap:anywhere]">
               {interaction.outcome}
             </p>

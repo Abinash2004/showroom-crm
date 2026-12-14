@@ -42,13 +42,11 @@ export class AuthService {
 
   constructor(private readonly deps: AuthDeps) {}
 
-  /** Completes the one-time sign-up for an admin-created user. */
   async signUp(input: SignupInput, req: RequestInfo): Promise<void> {
     await this.enforce(`signup:ip:${req.ip}`, RATE_LIMITS.signupIp);
     await this.enforce(`signup:phone:${input.phone}`, RATE_LIMITS.signupPhone);
 
     const user = await this.deps.users.findByPhone(input.phone);
-    // Same message for unknown phone, wrong code, inactive user or already signed up: no account enumeration.
     if (!user || !user.isActive || user.passwordHash || user.code !== input.code) {
       if (!user) await this.burnTime(input.password);
       throw new AppError("FORBIDDEN", SIGNUP_UNAVAILABLE);
@@ -115,7 +113,6 @@ export class AuthService {
     await this.deps.sessions.revokeByTokenHash(this.deps.tokens.hash(token), this.deps.clock.now());
   }
 
-  /** Resolves the actor for a session token, or null if missing/expired/revoked/deactivated. */
   async authenticate(token: string): Promise<Actor | null> {
     const now = this.deps.clock.now();
     const active = await this.deps.sessions.findActive(this.deps.tokens.hash(token), now);
@@ -133,7 +130,6 @@ export class AuthService {
     }
   }
 
-  /** Equalizes response time when the account does not exist. */
   private async burnTime(password: string): Promise<void> {
     this.dummyHash ??= this.deps.hasher.hash("timing-equalizer");
     await this.deps.hasher.verify(password, await this.dummyHash);

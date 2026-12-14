@@ -9,10 +9,6 @@ import { leadFilterSchema } from "@/lib/validators/entities";
 import { parseInput } from "@/lib/validators/parse";
 import { runAction } from "./run";
 
-/**
- * Next page of the lead list for mobile infinite scroll. Read-only, so it uses the session check
- * without the write rate limit. Branch scope is enforced inside `listLeads`.
- */
 export async function loadLeadsPageAction(params: Record<string, string | undefined>, page: number): Promise<ActionResult<Page<LeadListItem>>> {
   return runAction(async () => {
     const actor = await getActor();

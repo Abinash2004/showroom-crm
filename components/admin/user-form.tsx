@@ -11,25 +11,17 @@ import type { BranchDTO, UserDTO } from "@/lib/types";
 interface UserFormProps {
   branches: BranchDTO[];
   user?: UserDTO;
-  /** Called after a successful save, e.g. to close the sheet. */
   onSaved: () => void;
 }
 
-/** Paired fields share a row 50/50; min-w-0 lets the narrow columns shrink below their content width. */
 const ROW = "grid grid-cols-2 items-start gap-3 [&>*]:min-w-0";
 
-/**
- * Create: [employee code | phone], name, admin, branches.
- * Edit: [name | phone], admin, branches. The code can't change, so it is shown in the sheet header
- * instead of as a read-only field (the update schema doesn't take it).
- */
 export function UserForm({ branches, user, onSaved }: UserFormProps) {
   const form = useActionForm(user ? userUpdateSchema : userCreateSchema, (fd) =>
     user ? updateUserAction(user.id, fd) : createUserAction(fd),
   );
   const selected = new Set(form.values("branchIds", user?.branchIds ?? []));
   const branchError = form.fieldError("branchIds");
-  // Admins see every branch, so the branch list only matters for non-admins.
   const [isAdmin, setIsAdmin] = useState(() => form.values("isAdmin", user?.isAdmin ? ["on"] : []).length > 0);
 
   useEffect(() => {
@@ -96,15 +88,12 @@ export function UserForm({ branches, user, onSaved }: UserFormProps) {
         onChange={(e) => setIsAdmin(e.currentTarget.checked)}
       />
 
-      {/* Hidden and disabled for admins: disabled controls aren't posted; ticks are kept if admin is unchecked again. */}
       <fieldset className="min-w-0 space-y-2" hidden={isAdmin} disabled={isAdmin} aria-describedby={branchError ? "branch-error" : undefined}>
         <legend className="mb-2 text-[0.8125rem] font-semibold">
           Assigned branches <span className="text-danger">*</span>
         </legend>
         {branches.length === 0 ? <p className="text-sm text-muted">Create a branch first.</p> : null}
         <div className="grid grid-cols-2 gap-2 [&>*]:min-w-0">
-          {/* Two fixed lines per option (name / location + status), each truncated, so options never wrap
-              and every tile in the grid has the same height. */}
           {branches.map((b) => (
             <label
               key={b.id}

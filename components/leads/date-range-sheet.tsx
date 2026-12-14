@@ -33,24 +33,15 @@ const toDate = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 const dayCount = (from: string, to: string) => Math.round((toDate(to).getTime() - toDate(from).getTime()) / DAY_MS) + 1;
 
 interface DateRangeSheetProps {
-  /** Kept as-is when applying (search, status, branch). */
   base: Record<string, string | undefined>;
   from?: string;
   to?: string;
-  /** Today in the showroom timezone (ISO day). Future days are disabled. */
   today: string;
-  /** True when the current range is not one of the quick presets, so the chip shows the range. */
   active: boolean;
-  /** List page to update (default: the lead list). */
   path?: string;
-  /** Sheet heading, e.g. "Visit date" or "Follow-up date". */
   title?: string;
 }
 
-/**
- * Custom visit-date range: tap a start day, tap an end day, then "Apply".
- * Tapping the same day twice (or applying after one tap) picks a single day.
- */
 export function DateRangeSheet({ base, from, to, today, active, path = "/leads", title = "Visit date" }: DateRangeSheetProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -70,7 +61,6 @@ export function DateRangeSheet({ base, from, to, today, active, path = "/leads",
   const cells = monthGrid(view);
   const canGoNext = view < thisMonth;
 
-  // Roving tabindex: one tabbable day in the visible month, arrows move between days.
   const tabbable = isoMonth(focusDay) === view ? focusDay : (cells.find((d): d is string => d !== null && d <= today) ?? focusDay);
 
   useEffect(() => {
@@ -116,7 +106,6 @@ export function DateRangeSheet({ base, from, to, today, active, path = "/leads",
     } else if (e.key === "PageUp" || e.key === "PageDown") {
       e.preventDefault();
       const target = `${shiftMonth(isoMonth(day), e.key === "PageUp" ? -1 : 1)}-${day.slice(8)}`;
-      // Clamp e.g. 31 Mar -> 28/29 Feb.
       const lastOfMonth = monthGrid(isoMonth(target)).filter((d): d is string => d !== null).at(-1) ?? target;
       moveFocus(target > lastOfMonth ? lastOfMonth : target);
     }
@@ -145,7 +134,6 @@ export function DateRangeSheet({ base, from, to, today, active, path = "/leads",
       onOpenChange={onOpenChange}
       title={title}
       onOpenAutoFocus={(e) => {
-        // Land on the summary instead of the close button: no stray focus ring, and screen readers hear the range.
         e.preventDefault();
         summaryRef.current?.focus();
       }}
@@ -166,7 +154,6 @@ export function DateRangeSheet({ base, from, to, today, active, path = "/leads",
       }
     >
       <div className="space-y-4">
-        {/* From / To summary. The highlighted box is the one the next tap fills. */}
         <div ref={summaryRef} tabIndex={-1} aria-live="polite" className="grid grid-cols-2 gap-2 outline-none">
           {(
             [
@@ -196,7 +183,6 @@ export function DateRangeSheet({ base, from, to, today, active, path = "/leads",
               : "Tap the first day of the range."}
         </p>
 
-        {/* Month header */}
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -220,7 +206,6 @@ export function DateRangeSheet({ base, from, to, today, active, path = "/leads",
           </button>
         </div>
 
-        {/* Calendar: swipe left/right to change month */}
         <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="select-none">
           <div aria-hidden="true" className="mb-1 grid grid-cols-7 text-center text-xs font-semibold text-muted">
             {WEEKDAYS.map(([short, full]) => (
@@ -244,7 +229,6 @@ export function DateRangeSheet({ base, from, to, today, active, path = "/leads",
               const isEnd = day === range.to;
               const selected = isStart || isEnd;
               const inside = hasSpan && range.from !== undefined && range.to !== undefined && day > range.from && day < range.to;
-              // Continuous band behind the range; ends get a half band so the circle sits on it.
               const band = !hasSpan
                 ? undefined
                 : inside

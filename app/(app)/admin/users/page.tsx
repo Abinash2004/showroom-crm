@@ -21,7 +21,6 @@ const PATH = "/admin/users";
 
 type Tone = "success" | "info" | "danger" | "warn";
 
-/** Same capsule style as the lead status tags: the tone's colour as text on a 12% tint of it. */
 const TONES: Record<Tone, string> = {
   success: "bg-status-purchased/12 text-status-purchased",
   info: "bg-status-booked/12 text-status-booked",
@@ -32,10 +31,8 @@ const TONES: Record<Tone, string> = {
 export default async function UsersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const actor = await requireAdminPage();
   const { status } = activeFilterSchema.parse(await searchParams);
-  // Active users are who works in the app day to day, so they are the default view.
   const view: ActiveView = status ?? "active";
   const [users, branches, sessions] = await Promise.all([listUsers(actor), listBranches(actor), listActiveSessions(actor)]);
-  // O(1) lookups per branch id and signed-in user while rendering the cards.
   const branchById = new Map(branches.map((b) => [b.id, b]));
   const online = new Set(sessions.map((s) => s.userId));
   const activeCount = users.filter((u) => u.isActive).length;
@@ -46,7 +43,6 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
     <>
       <AppBar title="Users" backHref="/admin" parent="Admin" />
       <PageBody wide>
-        {/* Filter capsule just left of New user; on phones the button takes half the row. */}
         <div className="flex items-center gap-2 md:justify-end md:gap-3">
           <ActiveViewToggle view={view} counts={counts} path={PATH} label="Filter users by status" />
           <div className="w-1/2 shrink-0 md:w-auto">
@@ -67,24 +63,16 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               if (!u.isActive) tags.push({ label: "Inactive", tone: "danger" });
               if (u.isLocked) tags.push({ label: "Locked", tone: "danger" });
               if (!u.hasPassword) tags.push({ label: "Sign-up pending", tone: "warn" });
-              // Assigned branches as "Name · Location"; admins see every branch.
               const assigned = u.branchIds.map((id) => ({ id, branch: branchById.get(id) }));
 
               return (
                 <li key={u.id} className="min-w-0">
-                  {/*
-                    Name + code and tags, phone, branch access, then last login (left) and Deactivate/Activate
-                    (right). Tapping anywhere else edits the user.
-                  */}
                   <EditableUserCard user={u} branches={branches}>
-                    {/* 1. Name + code on one line, tags on the right */}
                     <div className="flex items-start justify-between gap-3">
-                      {/* Name and code share a wrapping row: the code sits beside the name when both fit, otherwise it drops to the next line (the name is never cut off). */}
                       <h2 className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5">
                         <span className="min-w-0 text-[1.0625rem] font-semibold leading-snug [overflow-wrap:anywhere]">{u.name}</span>
                         <span className="shrink-0 text-xs font-semibold text-muted">{u.code}</span>
                       </h2>
-                      {/* Tags keep their natural width (one row when they fit, up to 60% of the card), so the name gets all the rest. */}
                       {tags.length > 0 ? (
                         <div className="flex max-w-[60%] shrink-0 flex-wrap justify-end gap-1.5">
                           {tags.map((t) => (
@@ -96,7 +84,6 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                       ) : null}
                     </div>
 
-                    {/* 2. Phone, branch access and last login stacked, Deactivate/Activate (or "You") beside them */}
                     <div className="mt-2 flex flex-1 items-end justify-between gap-3">
                       <div className="min-w-0 space-y-2">
                         <p className="flex items-center gap-1.5 text-[0.9375rem] font-semibold tabular-nums tracking-wide">

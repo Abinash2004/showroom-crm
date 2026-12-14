@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { AppError } from "@/lib/errors";
 
-/** Rejects `$operator` and dotted keys anywhere in untrusted input (NoSQL-injection guard). */
 export function assertNoOperatorKeys(value: unknown, depth = 0): void {
   if (depth > 6) throw new AppError("VALIDATION", "Input is nested too deeply.");
   if (value === null || typeof value !== "object") return;
@@ -17,7 +16,6 @@ export function assertNoOperatorKeys(value: unknown, depth = 0): void {
   }
 }
 
-/** FormData -> plain object. Repeated keys become arrays; files are ignored. */
 export function formDataToObject(formData: FormData): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const key of new Set(formData.keys())) {

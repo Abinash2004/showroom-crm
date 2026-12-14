@@ -14,7 +14,6 @@ export type Env = z.infer<typeof envSchema>;
 
 let cached: Env | undefined;
 
-/** Parses and caches environment variables. Throws a descriptive error listing every invalid variable. */
 export function getEnv(): Env {
   if (cached) return cached;
   const parsed = envSchema.safeParse(process.env);

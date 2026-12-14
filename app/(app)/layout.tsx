@@ -12,10 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <ViewerProvider viewer={{ name: actor.name, isAdmin: actor.isAdmin, branchCount: actor.branchIds.length }}>
       <NavigationBusyWatcher />
       <BottomNav isAdmin={actor.isAdmin} />
-      {/* overflow-x-clip: nothing can widen the page past the screen (which would push the fixed dock out of view).
-          `clip` doesn't create a scroll container, so sticky headers keep working. */}
       <div className="overflow-x-clip lg:pl-[284px]">
-        {/* pb-28 keeps the last card and pagination clear of the floating mobile dock. */}
         <div id="main" tabIndex={-1} className="pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none lg:pb-10">
           {children}
         </div>

@@ -14,10 +14,8 @@ export const metadata: Metadata = { title: "Active sessions" };
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Sessions report activity at most once a minute, so anything within 5 minutes counts as "active now". */
 const ACTIVE_WINDOW_MS = 5 * 60_000;
 
-/** Request time for relative labels; read once per render outside the component body. */
 const requestNow = (): number => Date.now();
 
 interface UserGroup {
@@ -28,7 +26,6 @@ interface UserGroup {
   lastActiveMs: number;
 }
 
-/** Groups sessions by user in one pass (hash map, O(n)); most recently active user first. */
 function groupByUser(sessions: ActiveSessionDTO[]): UserGroup[] {
   const groups = new Map<string, UserGroup>();
   for (const s of sessions) {
@@ -46,7 +43,6 @@ function groupByUser(sessions: ActiveSessionDTO[]): UserGroup[] {
 
 function Stat({ value, label }: { value: number; label: string }) {
   return (
-    // Card-sized dark tile: big number in the accent green, label to its right, sitting on the number's baseline.
     <div className="flex items-end gap-3 rounded-[22px] bg-ink p-4 text-white">
       <span className="shrink-0 text-4xl font-semibold tabular-nums leading-none tracking-tight text-[var(--accent-on-ink)]">{value}</span>
       <span className="min-w-0 pb-0.5 text-sm leading-tight text-zinc-300">{label}</span>
@@ -113,7 +109,6 @@ export default async function SessionsPage() {
                         <li key={s.id} className="flex items-center justify-between gap-3 px-4 py-3">
                           <div className="min-w-0">
                             <p className="truncate text-[0.9375rem] font-medium">{device.label}</p>
-                            {/* Phones: two lines, so neither gets cut off. From 640px: one line with a dot between. */}
                             <p className="mt-0.5 flex flex-col text-xs tabular-nums text-muted sm:flex-row sm:gap-1">
                               <span className="truncate">
                                 <span className="sm:hidden">IP: </span>

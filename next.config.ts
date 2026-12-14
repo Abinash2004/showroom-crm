@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 import { config as loadEnv } from "dotenv";
 
-// Local development: .env.local wins over stale variables exported in the terminal. Never runs on Vercel.
 if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
   loadEnv({ path: ".env.local", override: true });
 }
@@ -10,7 +9,6 @@ const isDev = process.env.NODE_ENV !== "production";
 
 const csp = [
   "default-src 'self'",
-  // Next.js injects inline bootstrap scripts; a nonce-based CSP would require per-request middleware.
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
