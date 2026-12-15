@@ -1,4 +1,5 @@
 import "server-only";
+import { after } from "next/server";
 import { AuthService } from "./auth-service";
 import { CryptoTokenGenerator, ScryptHasher } from "./password";
 import { MongoSessionRepository, MongoUserAuthRepository } from "@/lib/db/auth-repositories";
@@ -16,6 +17,7 @@ export function getAuthService(): AuthService {
     tokens: new CryptoTokenGenerator(),
     activity: mongoActivityRecorder,
     clock: { now: () => new Date() },
+    defer: (task) => after(task),
   });
   return service;
 }

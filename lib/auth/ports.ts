@@ -74,6 +74,8 @@ export interface Clock {
   now(): Date;
 }
 
+export type Defer = (task: () => Promise<void>) => void;
+
 export interface TokenGenerator {
   generate(): { token: string; tokenHash: string };
   hash(token: string): string;

@@ -7,6 +7,7 @@ import { nextMidnight } from "./session-time";
 import type {
   ActivityRecorder,
   Clock,
+  Defer,
   PasswordHasher,
   RateLimiter,
   SessionRepository,
@@ -22,6 +23,7 @@ export interface AuthDeps {
   tokens: TokenGenerator;
   activity: ActivityRecorder;
   clock: Clock;
+  defer: Defer;
 }
 
 export interface RequestInfo {
@@ -118,7 +120,7 @@ export class AuthService {
     const active = await this.deps.sessions.findActive(this.deps.tokens.hash(token), now);
     if (!active) return null;
     if (now.getTime() - active.lastActiveAt.getTime() > AUTH_POLICY.touchIntervalMs) {
-      await this.deps.sessions.touch(active.sessionId, now);
+      this.deps.defer(() => this.deps.sessions.touch(active.sessionId, now));
     }
     return active.actor;
   }
