@@ -2,11 +2,13 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 import { NavigationBusyWatcher } from "@/components/layout/busy";
 import { ViewerProvider } from "@/components/layout/viewer";
 import { requireActor } from "@/lib/auth/session";
+import { trackSlow } from "@/lib/track-slow";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  await trackSlow();
   const actor = await requireActor();
   return (
     <ViewerProvider viewer={{ name: actor.name, isAdmin: actor.isAdmin, branchCount: actor.branchIds.length }}>
